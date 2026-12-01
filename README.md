@@ -170,7 +170,8 @@ src/
 ├── features/                    # Una carpeta por funcionalidad; cada una expone lo público en su index.js
 │   ├── auth/                    # Sesión: AuthContext (useAuth), LoginScreen, authService (+ mock y mensajes)
 │   ├── profile/                 # ProfileScreen
-│   ├── teacher-dashboard/       # TeacherDashboardScreen (pestaña Dashboard)
+│   ├── teacher-dashboard/       # Panel docente (pestaña Dashboard): TeacherNavigator con cursos →
+│   │                            #   estudiantes (avance) → detalle por lección (aciertos y errores)
 │   ├── lessons/                 # Módulo de Inglés: mapa de galaxias, lección, glosario (ver más abajo)
 │   ├── quiz/                    # Cuestionarios (reservado)
 │   ├── vocabulary/              # Vocabulario (reservado)
@@ -185,7 +186,8 @@ src/
     ├── hooks/
     │   └── useAsyncResource.js  # Carga de datos con estados loading / success / error y retry()
     ├── services/
-    │   └── apiClient.js         # Cliente axios central (token y mensajes de error)
+    │   ├── apiClient.js         # Cliente axios central: token, pedir() y errores con su código HTTP
+    │   └── apiMessages.js       # Traduce al inglés los mensajes de la API (vienen en español)
     └── styles/
         └── layout.js            # screenContent: contenedor estándar de pantalla
 ```
@@ -245,7 +247,8 @@ src/features/lessons/
 │   └── galaxy.js                  # Rubén · buildGalaxies(), galaxyName() y geometría del camino
 ├── navigation/
 │   ├── EnglishNavigator.jsx       # Rubén · stack mapa de galaxias → detalle del planeta
-│   └── routes.js                  # Rubén · nombres de rutas (ENGLISH_ROUTES)
+│   ├── routes.js                  # Rubén · ENGLISH_ROUTES (TOPICS, LESSON_DETAIL, QUIZ, QUIZ_RESULT, UNIT_REVIEW)
+│   └── placeholders/              # Temporal: UnitReviewPlaceholder hasta que Liam suba T36
 └── index.js                       # Rubén · exporta EnglishNavigator, ENGLISH_ROUTES, GalaxyMapScreen y GlossaryScreen
 ```
 
@@ -261,6 +264,24 @@ Funciones de `inglesApi.js` (todas usan el cliente central con token, devuelven 
 | `buscarGlosario(q)` | `GET /glosarios/ingles` (con `?q=` solo si hay texto) |
 
 > **Regla:** cada uno edita solo sus archivos. Si necesitas una llamada nueva a la API, pídesela a Marvin para que la agregue en `inglesApi.js`.
+
+### Panel docente (`src/features/teacher-dashboard/`)
+
+```text
+teacher-dashboard/
+├── navigation/   # TeacherNavigator: COURSES → STUDENTS (dashboard del curso) → STUDENT_DETAIL
+├── screens/      # TeacherDashboardScreen (selector de curso), CourseDashboardScreen, StudentDetailScreen
+├── components/   # CourseCard, StudentRow, StudentListSkeleton, LessonAttempt, AnswerRow
+├── hooks/        # useCourseDashboard (curso completo), useStudentActivity (un estudiante)
+└── services/     # teacherApi.js (Marvin, T21) · teacherDashboard.js y courseStats.js (lógica pura)
+```
+
+**Dashboard del curso:** indicadores (estudiantes, actividades hechas, promedio de cuestionarios, avance general), barras de lecciones completadas por estudiante, columnas por **hora del día** en que se completan las actividades, cuadrícula de quién hizo qué, avance por lección, promedio de cuestionarios por estudiante y la lista de estudiantes. **Detalle del estudiante:** sus indicadores, sus horas y cada lección con sus respuestas.
+
+- Las gráficas son componentes reutilizables en `src/shared/components/charts/` (`ChartCard`, `KpiGrid`, `BarList`, `HourColumnChart`, `CompletionGrid`). Usan `colors.chart` del tema: colores validados para modo oscuro (luminosidad, contraste ≥ 3:1 y daltonismo). Los valores siempre van escritos en texto; nunca dependen solo del color.
+- **Horas:** la API solo guarda **cuándo** se completó cada lección (`fechaCompletado`) o el intento vigente de un cuestionario (`fechaEjecucion`). No registra cuánto tiempo practica un estudiante; la gráfica muestra la hora del día, en la hora local del teléfono.
+- **Costo:** la API no tiene un resumen por curso. El dashboard pide el detalle de cada estudiante en cada lección, 8 a la vez (16 pedidos ≈ 6 s). Con cursos grandes conviene pedir a la docente una ruta de resumen.
+- Los cursos salen de `usuario.cursos` (sesión). Con un solo curso entra directo; sin cursos muestra "No courses assigned". Un 403 (curso ajeno) muestra "You are not assigned to this course" sin Retry.
 
 ### Sesión y roles
 

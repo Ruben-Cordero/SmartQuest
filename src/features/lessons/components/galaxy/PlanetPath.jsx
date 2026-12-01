@@ -68,7 +68,7 @@ function PlanetNode({ planet, point, width, onOpen }) {
   );
 }
 
-function PlanetPathComponent({ galaxy, width, onOpenPlanet }) {
+function PlanetPathComponent({ galaxy, width, onOpenPlanet, onOpenReview }) {
   const { points, blackHole, height } = useMemo(
     () => computePathLayout(galaxy.planets.length, width),
     [galaxy.planets.length, width],
@@ -123,7 +123,14 @@ function PlanetPathComponent({ galaxy, width, onOpenPlanet }) {
 
       {actual && <SpaceShip x={naveX} y={actual.y - spacing.ms} />}
 
-      <BlackHole x={blackHole.x} y={blackHole.y} width={PATH_LAYOUT.labelWidth} />
+      {/* Repaso final: disponible cuando todas las lecciones de la galaxia están estudiadas. */}
+      <BlackHole
+        x={blackHole.x}
+        y={blackHole.y}
+        width={PATH_LAYOUT.labelWidth}
+        available={todoCompletado}
+        onPress={() => onOpenReview(galaxy.id)}
+      />
     </View>
   );
 }

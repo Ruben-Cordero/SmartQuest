@@ -1,2 +1,3 @@
 // Punto de entrada del panel docente.
-export { default as TeacherDashboardScreen } from './screens/TeacherDashboardScreen';
+export { TEACHER_ROUTES } from './navigation/routes';
+export { default as TeacherNavigator } from './navigation/TeacherNavigator';

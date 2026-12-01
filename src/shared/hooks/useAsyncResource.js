@@ -14,15 +14,22 @@ const DEFAULT_ERROR = 'Something went wrong. Please try again.';
  *
  * @param {() => Promise<any>} load función que trae los datos. Debe ser estable
  *   (una función del servicio o envuelta en useCallback); si cambia, se vuelve a cargar.
- * @returns {{ data: any, status: string, error: string, retry: () => void, refresh: () => void }}
+ * @returns {{
+ *   data: any, status: string, error: string, errorStatus: number|undefined,
+ *   refreshing: boolean, retry: () => void, refresh: () => void
+ * }}
  *   - retry: vuelve a cargar mostrando el estado de carga (tras un error).
  *   - refresh: vuelve a cargar en silencio, manteniendo los datos actuales en pantalla
- *     hasta que llegan los nuevos; si falla, conserva los datos que ya había.
+ *     hasta que llegan los nuevos (refreshing = true mientras tanto); si falla,
+ *     conserva los datos que ya había.
+ *   - errorStatus: código HTTP del error (por ejemplo 403), si el servidor respondió.
  */
 export function useAsyncResource(load) {
   const [data, setData] = useState(null);
   const [status, setStatus] = useState(ASYNC_STATUS.LOADING);
   const [error, setError] = useState('');
+  const [errorStatus, setErrorStatus] = useState(undefined);
+  const [refreshing, setRefreshing] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const recargaSilenciosa = useRef(false);
 
@@ -41,7 +48,11 @@ export function useAsyncResource(load) {
         if (!activo || silenciosa) return;
         setData(null);
         setError(e?.message || DEFAULT_ERROR);
+        setErrorStatus(e?.status);
         setStatus(ASYNC_STATUS.ERROR);
+      })
+      .finally(() => {
+        if (activo) setRefreshing(false);
       });
 
     return () => {
@@ -51,13 +62,15 @@ export function useAsyncResource(load) {
 
   const retry = useCallback(() => {
     setStatus(ASYNC_STATUS.LOADING);
+    setErrorStatus(undefined);
     setAttempt((n) => n + 1);
   }, []);
 
   const refresh = useCallback(() => {
     recargaSilenciosa.current = true;
+    setRefreshing(true);
     setAttempt((n) => n + 1);
   }, []);
 
-  return { data, status, error, retry, refresh };
+  return { data, status, error, errorStatus, refreshing, retry, refresh };
 }

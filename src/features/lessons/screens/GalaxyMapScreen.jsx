@@ -52,6 +52,12 @@ export default function GalaxyMapScreen() {
     [navigation],
   );
 
+  // Agujero negro de una galaxia completa → repaso final de esa unidad.
+  const handleOpenReview = useCallback(
+    (unidadId) => navigation.navigate(ENGLISH_ROUTES.UNIT_REVIEW, { unidadId }),
+    [navigation],
+  );
+
   function renderContent() {
     if (status === ASYNC_STATUS.LOADING) {
       return <MapSkeleton width={mapWidth} />;
@@ -73,6 +79,7 @@ export default function GalaxyMapScreen() {
         totalGalaxies={galaxies.length}
         width={mapWidth}
         onOpenPlanet={handleOpenPlanet}
+        onOpenReview={handleOpenReview}
         onSectionLayout={onSectionLayout}
         onPathLayout={onPathLayout}
       />

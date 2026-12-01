@@ -10,6 +10,7 @@ export default function GalaxySection({
   totalGalaxies,
   width,
   onOpenPlanet,
+  onOpenReview,
   onSectionLayout,
   onPathLayout,
 }) {
@@ -17,7 +18,12 @@ export default function GalaxySection({
     <View style={styles.section} onLayout={(e) => onSectionLayout(galaxy.id, e)}>
       <GalaxyCard galaxy={galaxy} totalGalaxies={totalGalaxies} />
       <View onLayout={(e) => onPathLayout(galaxy.id, e)}>
-        <PlanetPath galaxy={galaxy} width={width} onOpenPlanet={onOpenPlanet} />
+        <PlanetPath
+          galaxy={galaxy}
+          width={width}
+          onOpenPlanet={onOpenPlanet}
+          onOpenReview={onOpenReview}
+        />
       </View>
     </View>
   );
