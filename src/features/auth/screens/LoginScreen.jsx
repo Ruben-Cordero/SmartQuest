@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -25,6 +25,7 @@ import { MOCK_ACCOUNTS } from '../services/authService.mock';
 
 export default function LoginScreen() {
   const { login, aviso } = useAuth();
+  const passwordRef = useRef(null);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [mostrarPassword, setMostrarPassword] = useState(false);
@@ -54,12 +55,16 @@ export default function LoginScreen() {
 
   return (
     <SpaceBackground edges={['top', 'bottom', 'left', 'right']} seed="login">
+      {/* Android ajusta la altura; en iOS el scroll ajusta sus márgenes al teclado. */}
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="height"
+        enabled={Platform.OS === 'android'}
       >
         <ScrollView
+          style={styles.flex}
           contentContainerStyle={styles.scrollContent}
+          automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.column}>
@@ -88,6 +93,8 @@ export default function LoginScreen() {
                 autoComplete="username"
                 textContentType="username"
                 returnKeyType="next"
+                submitBehavior="submit"
+                onSubmitEditing={() => passwordRef.current?.focus()}
                 editable={!enviando}
                 accessibilityLabelledBy="labelUsuario"
                 accessibilityLabel="Username"
@@ -98,6 +105,7 @@ export default function LoginScreen() {
               </Text>
               <View style={styles.passwordRow}>
                 <TextInput
+                  ref={passwordRef}
                   style={[styles.input, styles.passwordInput]}
                   value={password}
                   onChangeText={setPassword}
