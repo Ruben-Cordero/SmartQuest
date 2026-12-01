@@ -32,4 +32,16 @@ export function getErrorMessage(error, fallback = 'Something went wrong. Please 
   return error?.message || fallback;
 }
 
+// Devuelve los datos de la API y conserva el estado HTTP si el servidor respondió.
+export async function pedir(peticion, fallback) {
+  try {
+    const response = await peticion();
+    return response.data?.data;
+  } catch (error) {
+    const apiError = new Error(getErrorMessage(error, fallback));
+    apiError.status = error?.response?.status;
+    throw apiError;
+  }
+}
+
 export default apiClient;

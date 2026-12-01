@@ -1,21 +1,6 @@
-// Dueño: Marvin (T03). Pendiente: manejo global de 401 y revisión de errores.
-//
-// Servicio ÚNICO del módulo de Inglés para hablar con la API central.
-// - Usa el cliente central, que ya envía el header Authorization: Bearer <token>.
-// - Cada función devuelve directamente el campo data de la respuesta.
-// - Si hay error, lanza un Error con el message que envía la API.
-// Si alguien necesita una llamada nueva, se agrega aquí (no en las pantallas).
-import { APP_SLUG } from '../../../config/apiConfig';
-import apiClient, { getErrorMessage } from '../../../shared/services/apiClient';
 
-async function pedir(peticion, fallback) {
-  try {
-    const response = await peticion();
-    return response.data?.data;
-  } catch (error) {
-    throw new Error(getErrorMessage(error, fallback));
-  }
-}
+import { APP_SLUG } from '../../../config/apiConfig';
+import apiClient, { pedir } from '../../../shared/services/apiClient';
 
 /** GET /contenidos/{APP_SLUG}: la materia con su árbol de unidades y lecciones. */
 export function getContenidoIngles() {
@@ -38,6 +23,31 @@ export function marcarEstudiado(id) {
   return pedir(
     () => apiClient.post(`/lecciones/${encodeURIComponent(id)}/marcar-estudiado`),
     'Could not mark the lesson as studied. Please try again.',
+  );
+}
+
+export function iniciarCuestionario(cuestionarioId) {
+  return pedir(
+    () => apiClient.post(`/cuestionarios/${encodeURIComponent(cuestionarioId)}/iniciar`),
+    'Could not start the quiz. Please try again.',
+  );
+}
+
+export function responderPregunta(intentoId, preguntaId, opcionId) {
+  return pedir(
+    () =>
+      apiClient.post(`/intentos/${encodeURIComponent(intentoId)}/responder`, {
+        preguntaId,
+        opcionSeleccionadaId: opcionId,
+      }),
+    'Could not submit your answer. Please try again.',
+  );
+}
+
+export function finalizarCuestionario(intentoId) {
+  return pedir(
+    () => apiClient.post(`/intentos/${encodeURIComponent(intentoId)}/finalizar`),
+    'Could not finish the quiz. Please try again.',
   );
 }
 
