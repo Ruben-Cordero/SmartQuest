@@ -6,9 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ROLES } from '../config/roles';
 import { colors, fonts, layout, spacing, typography } from '../config/theme';
 import { useAuth } from '../features/auth';
-import { ENGLISH_ROUTES, EnglishNavigator, GlossaryScreen } from '../features/lessons';
+import { EnglishNavigator, FULL_SCREEN_ROUTES, GlossaryScreen } from '../features/lessons';
 import { ProfileScreen } from '../features/profile';
-import { TeacherDashboardScreen } from '../features/teacher-dashboard';
+import { TeacherNavigator } from '../features/teacher-dashboard';
 import { headerOptions } from './screenOptions';
 import { MAIN_TABS } from './tabRoutes';
 
@@ -65,9 +65,11 @@ export default function MainTabNavigator() {
         // Pestañas exclusivas del docente.
         <Tab.Screen
           name={MAIN_TABS.PANEL}
-          component={TeacherDashboardScreen}
+          component={TeacherNavigator}
           options={{
             title: 'Dashboard',
+            // El stack del panel trae sus propias cabeceras.
+            headerShown: false,
             tabBarIcon: tabIcon('stats-chart'),
             tabBarAccessibilityLabel: 'Progress dashboard',
           }}
@@ -84,11 +86,11 @@ export default function MainTabNavigator() {
               headerShown: false,
               tabBarIcon: tabIcon('planet'),
               tabBarAccessibilityLabel: 'Galaxy: your English planets',
-              // Dentro del detalle de una lección la barra se oculta para leer a pantalla completa.
-              tabBarStyle:
-                getFocusedRouteNameFromRoute(route) === ENGLISH_ROUTES.LESSON_DETAIL
-                  ? { display: 'none' }
-                  : tabBarStyle,
+              // En el detalle de lección y en el cuestionario la barra se oculta para
+              // usar toda la pantalla.
+              tabBarStyle: FULL_SCREEN_ROUTES.includes(getFocusedRouteNameFromRoute(route))
+                ? { display: 'none' }
+                : tabBarStyle,
             })}
           />
           <Tab.Screen

@@ -3,6 +3,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { defaultScreenOptions } from '../../../navigation/screenOptions';
 import GalaxyMapScreen from '../screens/GalaxyMapScreen';
 import LessonDetailScreen from '../screens/LessonDetailScreen';
+// Cambiar por '../screens/UnitReviewScreen' cuando Liam suba T36.
+import UnitReviewScreen from './placeholders/UnitReviewPlaceholder';
 import { ENGLISH_ROUTES } from './routes';
 
 const Stack = createNativeStackNavigator();
@@ -22,6 +24,11 @@ export default function EnglishNavigator() {
         name={ENGLISH_ROUTES.LESSON_DETAIL}
         component={LessonDetailScreen}
         options={{ title: 'Planet' }}
+      />
+      <Stack.Screen
+        name={ENGLISH_ROUTES.UNIT_REVIEW}
+        component={UnitReviewScreen}
+        options={{ title: 'Final review' }}
       />
     </Stack.Navigator>
   );
