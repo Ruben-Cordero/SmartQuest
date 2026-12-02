@@ -1,5 +1,5 @@
 // Dueña: Estrella (T11). Acción final de la lección:
-// - con cuestionario: aviso de que se completa aprobándolo;
+// - con cuestionario: acceso y aviso de que se completa aprobándolo;
 // - ya estudiada: confirmación;
 // - si no: botón "Mark as studied".
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -18,17 +18,25 @@ export default function LessonAction({
   marking,
   error,
   onMarkAsStudied,
+  onStartQuiz,
 }) {
   let contenido;
   if (hasQuiz) {
     contenido = (
-      <SpaceCard style={[styles.banner, styles.notice]}>
-        <Ionicons name="trophy" size={ICON_SIZE} color={colors.primary} />
-        <Text style={styles.noticeText}>
-          Completed by passing the quiz
-          {timeLimitSeconds ? ` (${timeLimitSeconds}s limit)` : ''}. Available in Sprint 2.
-        </Text>
-      </SpaceCard>
+      <View style={styles.quiz}>
+        <SpaceCard style={[styles.banner, styles.notice]}>
+          <Ionicons name="trophy" size={ICON_SIZE} color={colors.primary} />
+          <Text style={styles.noticeText}>
+            Pass the quiz to complete this lesson.
+            {timeLimitSeconds ? ` Time limit: ${timeLimitSeconds} seconds.` : ''}
+          </Text>
+        </SpaceCard>
+        {onStartQuiz ? (
+          <SpaceButton title="Start Quiz" onPress={onStartQuiz} />
+        ) : (
+          <Text style={styles.error}>The quiz is currently unavailable.</Text>
+        )}
+      </View>
     );
   } else if (status === LESSON_STATUS.STUDIED) {
     contenido = (
@@ -58,6 +66,9 @@ export default function LessonAction({
 const styles = StyleSheet.create({
   container: {
     marginTop: spacing.md,
+  },
+  quiz: {
+    gap: spacing.md,
   },
   banner: {
     flexDirection: 'row',
