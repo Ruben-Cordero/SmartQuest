@@ -1,0 +1,203 @@
+{
+  "nota": "T38 (Liam). Cuerpos para crear términos del glosario de Inglés desde Swagger, uno por petición. Copiar solo el objeto de 'cuerpo'. 'leccion' indica con qué lección se relaciona: la palabra debe aparecer escrita en la teoría o los ejemplos de esa lección para salir como palabra clave en el repaso final (T36). linkAudio queda vacío hasta conseguir un MP3 estable.",
+  "terminos": [
+    {
+      "leccion": "Unidad 1 · Present Simple and Habits",
+      "cuerpo": {
+        "palabra": "Habit",
+        "definicion": "Something you do regularly, often without thinking about it.",
+        "pronunciacion": "/ˈhæbɪt/",
+        "tiempoVerbal": "Noun",
+        "ejemplo": "Reading before bed is a good habit.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 1 · Frequency Adverbs",
+      "cuerpo": {
+        "palabra": "Always",
+        "definicion": "At all times; every time.",
+        "pronunciacion": "/ˈɔːlweɪz/",
+        "tiempoVerbal": "Adverb",
+        "ejemplo": "She always walks to school.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 1 · Frequency Adverbs",
+      "cuerpo": {
+        "palabra": "Usually",
+        "definicion": "In most cases; most of the time.",
+        "pronunciacion": "/ˈjuːʒuəli/",
+        "tiempoVerbal": "Adverb",
+        "ejemplo": "We usually eat dinner at seven.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 1 · Frequency Adverbs",
+      "cuerpo": {
+        "palabra": "Sometimes",
+        "definicion": "On some occasions, but not always.",
+        "pronunciacion": "/ˈsʌmtaɪmz/",
+        "tiempoVerbal": "Adverb",
+        "ejemplo": "I sometimes play chess with my brother.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 1 · Frequency Adverbs",
+      "cuerpo": {
+        "palabra": "Never",
+        "definicion": "At no time; not ever.",
+        "pronunciacion": "/ˈnevər/",
+        "tiempoVerbal": "Adverb",
+        "ejemplo": "He never drinks coffee.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 1 · Past Simple Regular Verbs",
+      "cuerpo": {
+        "palabra": "Watched",
+        "definicion": "Past simple of watch: looked at something for some time.",
+        "pronunciacion": "/wɑːtʃt/",
+        "tiempoVerbal": "Verb (Regular)",
+        "ejemplo": "We watched a movie last night.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 1 · Past Simple Regular Verbs",
+      "cuerpo": {
+        "palabra": "Played",
+        "definicion": "Past simple of play: took part in a game or sport.",
+        "pronunciacion": "/pleɪd/",
+        "tiempoVerbal": "Verb (Regular)",
+        "ejemplo": "They played football after school.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 1 · Irregular Verbs in the Past",
+      "cuerpo": {
+        "palabra": "Went",
+        "definicion": "Past simple of go: moved to another place.",
+        "pronunciacion": "/went/",
+        "tiempoVerbal": "Verb (Irregular)",
+        "ejemplo": "We went to the park yesterday.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 1 · Irregular Verbs in the Past",
+      "cuerpo": {
+        "palabra": "Bought",
+        "definicion": "Past simple of buy: got something by paying money for it.",
+        "pronunciacion": "/bɔːt/",
+        "tiempoVerbal": "Verb (Irregular)",
+        "ejemplo": "I bought a new phone last week.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 1 · Irregular Verbs in the Past",
+      "cuerpo": {
+        "palabra": "Thought",
+        "definicion": "Past simple of think: had an idea or an opinion.",
+        "pronunciacion": "/θɔːt/",
+        "tiempoVerbal": "Verb (Irregular)",
+        "ejemplo": "She thought the test was easy.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 2 · Present Continuous",
+      "cuerpo": {
+        "palabra": "Waiting",
+        "definicion": "The -ing form of wait: staying in a place until someone comes or something happens.",
+        "pronunciacion": "/ˈweɪtɪŋ/",
+        "tiempoVerbal": "Verb (Regular)",
+        "ejemplo": "I am waiting for the bus now.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 2 · Present Continuous",
+      "cuerpo": {
+        "palabra": "Running",
+        "definicion": "The -ing form of run: moving fast on foot.",
+        "pronunciacion": "/ˈrʌnɪŋ/",
+        "tiempoVerbal": "Verb (Irregular)",
+        "ejemplo": "The children are running in the park.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 2 · Future with Going To",
+      "cuerpo": {
+        "palabra": "Visit",
+        "definicion": "Go to see a person or a place.",
+        "pronunciacion": "/ˈvɪzɪt/",
+        "tiempoVerbal": "Verb (Regular)",
+        "ejemplo": "Sara is going to visit her aunt on Saturday.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 2 · Future with Going To",
+      "cuerpo": {
+        "palabra": "Tonight",
+        "definicion": "This evening or this night.",
+        "pronunciacion": "/təˈnaɪt/",
+        "tiempoVerbal": "Adverb",
+        "ejemplo": "I am going to make soup tonight.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 2 · Future with Will",
+      "cuerpo": {
+        "palabra": "Forget",
+        "definicion": "Not remember something. Past: forgot.",
+        "pronunciacion": "/fərˈɡet/",
+        "tiempoVerbal": "Verb (Irregular)",
+        "ejemplo": "I won't forget your birthday.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 2 · Future with Will",
+      "cuerpo": {
+        "palabra": "Carry",
+        "definicion": "Hold something and take it with you.",
+        "pronunciacion": "/ˈkæri/",
+        "tiempoVerbal": "Verb (Regular)",
+        "ejemplo": "Your bag looks heavy. I'll carry it for you.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 2 · Comparative and Superlative Adjectives",
+      "cuerpo": {
+        "palabra": "Better",
+        "definicion": "Comparative of good: of a higher quality.",
+        "pronunciacion": "/ˈbetər/",
+        "tiempoVerbal": "Adjective",
+        "ejemplo": "This book is better than the movie.",
+        "linkAudio": null
+      }
+    },
+    {
+      "leccion": "Unidad 2 · Comparative and Superlative Adjectives",
+      "cuerpo": {
+        "palabra": "Expensive",
+        "definicion": "Costing a lot of money.",
+        "pronunciacion": "/ɪkˈspensɪv/",
+        "tiempoVerbal": "Adjective",
+        "ejemplo": "The train is more expensive than the bus.",
+        "linkAudio": null
+      }
+    }
+  ]
+}
