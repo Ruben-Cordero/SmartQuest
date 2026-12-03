@@ -13,6 +13,7 @@ const ICON_SIZE = typography.title;
 
 export default function LessonAction({
   hasQuiz,
+  quizPassed,
   timeLimitSeconds,
   status,
   marking,
@@ -22,17 +23,26 @@ export default function LessonAction({
 }) {
   let contenido;
   if (hasQuiz) {
+    const quizTitle =
+      quizPassed === true ? 'Retake Quiz' : quizPassed === false ? 'Try Again' : 'Start Quiz';
     contenido = (
       <View style={styles.quiz}>
-        <SpaceCard style={[styles.banner, styles.notice]}>
-          <Ionicons name="trophy" size={ICON_SIZE} color={colors.primary} />
-          <Text style={styles.noticeText}>
-            Pass the quiz to complete this lesson.
-            {timeLimitSeconds ? ` Time limit: ${timeLimitSeconds} seconds.` : ''}
-          </Text>
-        </SpaceCard>
+        {quizPassed === true ? (
+          <SpaceCard style={[styles.banner, styles.success]}>
+            <Ionicons name="checkmark-circle" size={ICON_SIZE} color={colors.success} />
+            <Text style={styles.successText}>Lesson Completed</Text>
+          </SpaceCard>
+        ) : (
+          <SpaceCard style={[styles.banner, styles.notice]}>
+            <Ionicons name="trophy" size={ICON_SIZE} color={colors.primary} />
+            <Text style={styles.noticeText}>
+              Pass the quiz to complete this lesson.
+              {timeLimitSeconds ? ` Time limit: ${timeLimitSeconds} seconds.` : ''}
+            </Text>
+          </SpaceCard>
+        )}
         {onStartQuiz ? (
-          <SpaceButton title="Start Quiz" onPress={onStartQuiz} />
+          <SpaceButton title={quizTitle} onPress={onStartQuiz} />
         ) : (
           <Text style={styles.error}>The quiz is currently unavailable.</Text>
         )}

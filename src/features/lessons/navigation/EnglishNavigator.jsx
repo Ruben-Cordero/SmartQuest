@@ -1,7 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { defaultScreenOptions } from '../../../navigation/screenOptions';
-import { QuizScreen } from '../../quiz';
+import { QuizResultScreen, QuizScreen } from '../../quiz';
 import GalaxyMapScreen from '../screens/GalaxyMapScreen';
 import LessonDetailScreen from '../screens/LessonDetailScreen';
 // Cambiar por '../screens/UnitReviewScreen' cuando Liam suba T36.
@@ -27,6 +27,11 @@ export default function EnglishNavigator() {
         options={{ title: 'Planet' }}
       />
       <Stack.Screen name={ENGLISH_ROUTES.QUIZ} component={QuizScreen} options={{ title: 'Quiz' }} />
+      <Stack.Screen
+        name={ENGLISH_ROUTES.QUIZ_RESULT}
+        component={QuizResultScreen}
+        options={{ title: 'Quiz Results' }}
+      />
       <Stack.Screen
         name={ENGLISH_ROUTES.UNIT_REVIEW}
         component={UnitReviewScreen}

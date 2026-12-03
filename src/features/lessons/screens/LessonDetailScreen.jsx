@@ -33,7 +33,7 @@ function LessonError({ message, onBack }) {
 
 export default function LessonDetailScreen({ route, navigation }) {
   const lessonId = route?.params?.lessonId;
-  const { leccion, status, error } = useLesson(lessonId);
+  const { leccion, quizPassed, status, error } = useLesson(lessonId);
   const progreso = useMarkAsStudied(lessonId, leccion?.estadoEstudiante);
 
   function renderContent() {
@@ -61,6 +61,7 @@ export default function LessonDetailScreen({ route, navigation }) {
         <LessonExample ejemplo={leccion?.ejemplo} />
         <LessonAction
           hasQuiz={leccion?.tieneCuestionario === true}
+          quizPassed={quizPassed}
           timeLimitSeconds={leccion?.tiempoLimiteSegundos}
           status={progreso.estado}
           marking={progreso.marcando}

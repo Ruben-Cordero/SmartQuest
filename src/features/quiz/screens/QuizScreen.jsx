@@ -5,12 +5,7 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 import { colors, fonts, spacing, typography } from '../../../config/theme';
 import ErrorState from '../../../shared/components/ErrorState';
 import LoadingState from '../../../shared/components/LoadingState';
-import {
-  MessageBubble,
-  ProgressBar,
-  SpaceBackground,
-  SpaceButton,
-} from '../../../shared/components/space';
+import { ProgressBar, SpaceBackground, SpaceButton } from '../../../shared/components/space';
 import { screenContent } from '../../../shared/styles/layout';
 import { ENGLISH_ROUTES } from '../../lessons/navigation/routes';
 import QuestionCard from '../components/QuestionCard';
@@ -26,16 +21,14 @@ function QuizContent({ navigation, cuestionarioId, leccionId }) {
 
   useEffect(() => {
     if (!result || !isFocused || openedResult.current) return;
-    if (navigation.getState().routeNames.includes(ENGLISH_ROUTES.QUIZ_RESULT)) {
-      openedResult.current = true;
-      navigation.replace(ENGLISH_ROUTES.QUIZ_RESULT, {
-        resultado: result,
-        preguntas: attempt.preguntas,
-        intentoId: attempt.intentoId,
-        cuestionarioId,
-        leccionId,
-      });
-    }
+    openedResult.current = true;
+    navigation.replace(ENGLISH_ROUTES.QUIZ_RESULT, {
+      resultado: result,
+      preguntas: attempt.preguntas,
+      intentoId: attempt.intentoId,
+      cuestionarioId,
+      leccionId,
+    });
   }, [attempt, cuestionarioId, isFocused, leccionId, navigation, result]);
 
   if (!attempt && !error) return <LoadingState message="Loading quiz..." />;
@@ -48,14 +41,7 @@ function QuizContent({ navigation, cuestionarioId, leccionId }) {
     );
   }
 
-  if (result) {
-    return (
-      <ScrollView contentContainerStyle={[screenContent, styles.content]}>
-        <MessageBubble>Quiz submitted.</MessageBubble>
-        <SpaceButton title="Return to Lesson" onPress={() => navigation.goBack()} />
-      </ScrollView>
-    );
-  }
+  if (result) return <LoadingState message="Opening results..." />;
 
   const question = attempt.preguntas[index];
   const total = attempt.preguntas.length;
