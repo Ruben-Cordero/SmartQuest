@@ -34,7 +34,10 @@ export function useLesson(lessonId) {
     } catch (e) {
       throw new Error(mensajeDeError(e));
     }
-    if (leccion?.tieneCuestionario !== true || !leccion.cuestionarioId) {
+    if (!leccion) {
+      throw new Error(LECCION_NO_ENCONTRADA);
+    }
+    if (leccion.tieneCuestionario !== true || !leccion.cuestionarioId) {
       return { leccion, quizPassed: null };
     }
 
