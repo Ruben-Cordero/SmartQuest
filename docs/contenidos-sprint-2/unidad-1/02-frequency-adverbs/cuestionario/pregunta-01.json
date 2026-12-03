@@ -1,0 +1,26 @@
+{
+  "enunciado": "Which adverb means 'zero times'?",
+  "orden": 1,
+  "opciones": [
+    {
+      "texto": "usually",
+      "esCorrecta": false,
+      "explicacion": "Usually means something happens most of the time."
+    },
+    {
+      "texto": "never",
+      "esCorrecta": true,
+      "explicacion": "Never means something happens zero times."
+    },
+    {
+      "texto": "often",
+      "esCorrecta": false,
+      "explicacion": "Often means something happens many times."
+    },
+    {
+      "texto": "always",
+      "esCorrecta": false,
+      "explicacion": "Always means something happens every time."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "enunciado": "Choose the correct sentence with often.",
+  "orden": 2,
+  "opciones": [
+    {
+      "texto": "I often walk to school.",
+      "esCorrecta": true,
+      "explicacion": "Often usually goes before the main verb walk."
+    },
+    {
+      "texto": "I am often walk to school.",
+      "esCorrecta": false,
+      "explicacion": "Use walk as the main verb here without am."
+    },
+    {
+      "texto": "I walk often to the school every day always.",
+      "esCorrecta": false,
+      "explicacion": "Use one clear frequency adverb, such as often before walk."
+    },
+    {
+      "texto": "Often I walks to school.",
+      "esCorrecta": false,
+      "explicacion": "Use walk with I, even when Often starts the sentence."
+    }
+  ]
+}

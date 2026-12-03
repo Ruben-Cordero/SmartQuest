@@ -1,0 +1,26 @@
+{
+  "enunciado": "Choose the past form: They ___ English after dinner yesterday.",
+  "orden": 3,
+  "opciones": [
+    {
+      "texto": "studyed",
+      "esCorrecta": false,
+      "explicacion": "Change the consonant + y ending to -ied."
+    },
+    {
+      "texto": "studying",
+      "esCorrecta": false,
+      "explicacion": "Studying is the -ing form, not the past form."
+    },
+    {
+      "texto": "study",
+      "esCorrecta": false,
+      "explicacion": "Study is the base form. Yesterday calls for a past form here."
+    },
+    {
+      "texto": "studied",
+      "esCorrecta": true,
+      "explicacion": "Study ends in consonant + y, so change y to i and add -ed."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "enunciado": "Complete the sentence: The film ___ at eight last night.",
+  "orden": 2,
+  "opciones": [
+    {
+      "texto": "stopped",
+      "esCorrecta": true,
+      "explicacion": "Stop doubles the final p before -ed because it ends in a short stressed vowel and one consonant."
+    },
+    {
+      "texto": "stoped",
+      "esCorrecta": false,
+      "explicacion": "Double the final p before adding -ed."
+    },
+    {
+      "texto": "stops",
+      "esCorrecta": false,
+      "explicacion": "Stops is a present form."
+    },
+    {
+      "texto": "stopping",
+      "esCorrecta": false,
+      "explicacion": "Stopping is the -ing form. Use stopped for the simple past."
+    }
+  ]
+}

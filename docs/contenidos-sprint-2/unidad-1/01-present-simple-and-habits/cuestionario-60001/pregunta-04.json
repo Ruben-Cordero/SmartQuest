@@ -1,0 +1,26 @@
+{
+  "enunciado": "Complete the question: ___ your brother play football on Fridays?",
+  "orden": 4,
+  "opciones": [
+    {
+      "texto": "Do",
+      "esCorrecta": false,
+      "explicacion": "Use Do with I, you, we, or they. Your brother means he."
+    },
+    {
+      "texto": "Does",
+      "esCorrecta": true,
+      "explicacion": "Use Does with he and keep play in the base form."
+    },
+    {
+      "texto": "Is",
+      "esCorrecta": false,
+      "explicacion": "Is cannot introduce this question with the base verb play."
+    },
+    {
+      "texto": "Did",
+      "esCorrecta": false,
+      "explicacion": "Did asks about the past. This question asks about a current routine."
+    }
+  ]
+}

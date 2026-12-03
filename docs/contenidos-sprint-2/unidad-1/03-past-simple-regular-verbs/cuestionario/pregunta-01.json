@@ -1,0 +1,26 @@
+{
+  "enunciado": "Choose the past form: Yesterday, I ___ my room.",
+  "orden": 1,
+  "opciones": [
+    {
+      "texto": "clean",
+      "esCorrecta": false,
+      "explicacion": "Clean is the base form. Add -ed for this past action."
+    },
+    {
+      "texto": "cleans",
+      "esCorrecta": false,
+      "explicacion": "Cleans is the present form for he, she, or it."
+    },
+    {
+      "texto": "cleaned",
+      "esCorrecta": true,
+      "explicacion": "Clean is regular, so add -ed to form cleaned."
+    },
+    {
+      "texto": "cleaning",
+      "esCorrecta": false,
+      "explicacion": "Cleaning is the -ing form."
+    }
+  ]
+}

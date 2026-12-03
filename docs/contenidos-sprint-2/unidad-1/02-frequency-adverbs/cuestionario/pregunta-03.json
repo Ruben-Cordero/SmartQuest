@@ -1,0 +1,26 @@
+{
+  "enunciado": "Put the words in standard order: Ella / is / usually / early.",
+  "orden": 3,
+  "opciones": [
+    {
+      "texto": "Ella usually early is.",
+      "esCorrecta": false,
+      "explicacion": "Put early after is and its frequency adverb."
+    },
+    {
+      "texto": "Ella is early usually.",
+      "esCorrecta": false,
+      "explicacion": "In standard neutral order, usually follows is and comes before early."
+    },
+    {
+      "texto": "Ella usually is early usually.",
+      "esCorrecta": false,
+      "explicacion": "Use usually once, after is in the standard neutral order."
+    },
+    {
+      "texto": "Ella is usually early.",
+      "esCorrecta": true,
+      "explicacion": "Put usually after the verb be and before early."
+    }
+  ]
+}

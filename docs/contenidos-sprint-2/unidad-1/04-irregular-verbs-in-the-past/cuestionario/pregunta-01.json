@@ -1,0 +1,26 @@
+{
+  "enunciado": "Choose the past form: Yesterday, we ___ to the park.",
+  "orden": 1,
+  "opciones": [
+    {
+      "texto": "go",
+      "esCorrecta": false,
+      "explicacion": "Go is the base form. Its past form is went."
+    },
+    {
+      "texto": "went",
+      "esCorrecta": true,
+      "explicacion": "Went is the irregular past form of go."
+    },
+    {
+      "texto": "goed",
+      "esCorrecta": false,
+      "explicacion": "Go does not form its past with -ed."
+    },
+    {
+      "texto": "going",
+      "esCorrecta": false,
+      "explicacion": "Going is the -ing form."
+    }
+  ]
+}

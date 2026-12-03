@@ -1,0 +1,26 @@
+{
+  "enunciado": "Complete the negative sentence: We ___ the door last night.",
+  "orden": 4,
+  "opciones": [
+    {
+      "texto": "didn't locked",
+      "esCorrecta": false,
+      "explicacion": "Use the base form lock after didn't."
+    },
+    {
+      "texto": "didn't lock",
+      "esCorrecta": true,
+      "explicacion": "Didn't carries the past tense. Use lock in the base form."
+    },
+    {
+      "texto": "don't lock",
+      "esCorrecta": false,
+      "explicacion": "Don't is present tense. Last night indicates past time."
+    },
+    {
+      "texto": "not locked",
+      "esCorrecta": false,
+      "explicacion": "A past simple negative needs didn't plus the base verb."
+    }
+  ]
+}

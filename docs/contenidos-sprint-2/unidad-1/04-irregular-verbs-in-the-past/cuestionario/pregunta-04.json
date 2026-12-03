@@ -1,0 +1,26 @@
+{
+  "enunciado": "Complete the question: Did you ___ your keys this morning?",
+  "orden": 4,
+  "opciones": [
+    {
+      "texto": "found",
+      "esCorrecta": false,
+      "explicacion": "Found is the past form. Did already marks the past."
+    },
+    {
+      "texto": "finded",
+      "esCorrecta": false,
+      "explicacion": "Find is irregular, and after Did you need the base form."
+    },
+    {
+      "texto": "find",
+      "esCorrecta": true,
+      "explicacion": "Use the base form find after Did."
+    },
+    {
+      "texto": "finding",
+      "esCorrecta": false,
+      "explicacion": "Finding is the -ing form. Did takes the base form here."
+    }
+  ]
+}
