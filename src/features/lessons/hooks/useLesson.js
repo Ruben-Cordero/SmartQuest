@@ -4,6 +4,7 @@ import { useCallback, useRef } from 'react';
 
 import { useAsyncResource } from '../../../shared/hooks/useAsyncResource';
 import { getHistorialCuestionario, getLeccion } from '../services/inglesApi';
+import { LESSON_STATUS } from '../services/lessons';
 
 const LECCION_NO_ENCONTRADA = 'Lesson not found.';
 const ERROR_POR_DEFECTO = 'Could not load the lesson. Please try again.';
@@ -37,13 +38,16 @@ export function useLesson(lessonId) {
       return { leccion, quizPassed: null };
     }
 
-    // El estado ESTUDIADO también puede venir del marcado manual de Sprint 1.
-    // Solo el intento con nota vigente confirma el estado actual del cuestionario.
+    // El marcado manual de Sprint 1 también puede dejar la lección en ESTUDIADO.
+    // El historial debe confirmar que el estudiante aprobó algún intento.
     try {
       const historial = await getHistorialCuestionario(leccion.cuestionarioId);
-      const vigente = historial?.find((intento) => intento.esNotaVigente === true);
-      const quizPassed = typeof vigente?.aprobado === 'boolean' ? vigente.aprobado : null;
-      return { leccion, quizPassed };
+      const hasApproval = historial?.some((intento) => intento.aprobado === true);
+      if (hasApproval && leccion.estadoEstudiante === LESSON_STATUS.STUDIED) {
+        return { leccion, quizPassed: true };
+      }
+      const hasFailedAttempt = historial?.some((intento) => intento.aprobado === false);
+      return { leccion, quizPassed: hasFailedAttempt ? false : null };
     } catch {
       return { leccion, quizPassed: null };
     }
