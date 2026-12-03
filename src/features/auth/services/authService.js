@@ -4,7 +4,16 @@
 import * as SecureStore from 'expo-secure-store';
 
 import { USE_MOCK } from '../../../config/apiConfig';
-import apiClient, { getErrorMessage, setAuthToken } from '../../../shared/services/apiClient';
+import apiClient, {
+  esFallaDeConexion,
+  getErrorMessage,
+  setAuthToken,
+} from '../../../shared/services/apiClient';
+import {
+  guardarUsuarioSesion,
+  leerUsuarioSesion,
+  limpiarCache,
+} from '../../../shared/services/offlineCache';
 import { AUTH_ERRORS } from './authErrors';
 import { mockGetMe, mockLogin } from './authService.mock';
 
@@ -32,7 +41,12 @@ async function getMeEnApi(token) {
     // Acepta tanto data: { usuario } como data: usuario.
     return data?.usuario ?? data;
   } catch (error) {
-    throw new Error(getErrorMessage(error, AUTH_ERRORS.RESTORE_FAILED));
+    const authError = new Error(getErrorMessage(error, AUTH_ERRORS.RESTORE_FAILED));
+    // T39: AuthContext distingue "sin conexión" (se conserva la sesión) de un token
+    // inválido (401, se cierra la sesión).
+    authError.status = error?.response?.status;
+    authError.sinConexion = esFallaDeConexion(error);
+    throw authError;
   }
 }
 
@@ -55,6 +69,7 @@ export async function login(username, password) {
 
   await SecureStore.setItemAsync(TOKEN_KEY, data.token);
   setAuthToken(data.token);
+  await guardarUsuarioSesion(data.usuario);
   return data;
 }
 
@@ -74,11 +89,28 @@ export async function getMe() {
   }
 
   setAuthToken(token);
+  await guardarUsuarioSesion(usuario);
   return usuario;
 }
 
-/** Cierra la sesión: borra el token guardado. */
+/**
+ * T39: abre la sesión guardada SIN consultar la API (se usa solo cuando no hay
+ * conexión). Devuelve el último usuario guardado, o null si no hay token o usuario.
+ * @returns {Promise<object|null>} usuario
+ */
+export async function restaurarSinConexion() {
+  const token = await getStoredToken();
+  const usuario = token ? await leerUsuarioSesion() : null;
+  if (!usuario?.rol) {
+    return null;
+  }
+  setAuthToken(token);
+  return usuario;
+}
+
+/** Cierra la sesión: borra el token guardado y el caché offline del usuario. */
 export async function logout() {
   setAuthToken(null);
   await SecureStore.deleteItemAsync(TOKEN_KEY);
+  await limpiarCache();
 }

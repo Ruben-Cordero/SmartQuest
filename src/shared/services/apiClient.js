@@ -38,6 +38,14 @@ export function getErrorMessage(error, fallback = 'Something went wrong. Please 
   return error?.message || fallback;
 }
 
+/**
+ * true si la petición salió pero el servidor no respondió (sin internet o tiempo
+ * de espera agotado). Lo usa el caché offline (T39) para decidir si muestra datos guardados.
+ */
+export function esFallaDeConexion(error) {
+  return Boolean(error?.request) && !error?.response;
+}
+
 // Devuelve los datos de la API y conserva el estado HTTP si el servidor respondió.
 export async function pedir(peticion, fallback) {
   try {
@@ -46,6 +54,7 @@ export async function pedir(peticion, fallback) {
   } catch (error) {
     const apiError = new Error(getErrorMessage(error, fallback));
     apiError.status = error?.response?.status;
+    apiError.sinConexion = esFallaDeConexion(error);
     throw apiError;
   }
 }
