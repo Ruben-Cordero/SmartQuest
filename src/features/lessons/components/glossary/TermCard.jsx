@@ -1,5 +1,6 @@
-// Dueño: Liam (T14). Tarjeta de un término del glosario: palabra, pronunciación,
-// tiempo verbal, definición, ejemplo y botón para escucharla.
+// Dueño: Liam (T14, T37). Tarjeta de un término del glosario: palabra, pronunciación,
+// tiempo verbal, definición, ejemplo y botón para escucharla (MP3 de linkAudio o voz).
+// También la usa el repaso final (T36) para las palabras clave de la unidad.
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colors, fonts, layout, radius, spacing, typography } from '../../../../config/theme';
@@ -7,7 +8,7 @@ import { SpaceCard } from '../../../../shared/components/space';
 import PronunciationButton from '../PronunciationButton';
 
 export default function TermCard({ termino }) {
-  const { palabra, pronunciacion, tiempoVerbal, definicion, ejemplo } = termino;
+  const { palabra, pronunciacion, tiempoVerbal, definicion, ejemplo, linkAudio } = termino;
 
   return (
     <SpaceCard style={styles.card}>
@@ -18,7 +19,7 @@ export default function TermCard({ termino }) {
           </Text>
           {pronunciacion ? <Text style={styles.pronunciacion}>{pronunciacion}</Text> : null}
         </View>
-        <PronunciationButton palabra={palabra} />
+        <PronunciationButton palabra={palabra} linkAudio={linkAudio} />
       </View>
 
       {tiempoVerbal ? (
