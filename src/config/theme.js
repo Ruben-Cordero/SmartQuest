@@ -35,6 +35,8 @@ export const colors = {
   surfaceAlt: palette.superficie2,
   border: palette.borde,
   text: palette.texto,
+  onBackground: palette.texto, // texto sobre el fondo (16.7:1)
+  onSurface: palette.texto, // texto sobre tarjetas (14.6:1)
   textMuted: palette.textoSecundario,
   primary: palette.acento,
   onPrimary: palette.textoSobreAcento,
@@ -53,8 +55,25 @@ export const colors = {
     cian: '#2FD6FF',
   },
 
+  // Gráficas (panel docente). Validados con el script de dataviz sobre la superficie
+  // #161C42: luminosidad OKLCH 0.48–0.70, contraste ≥ 3:1 y separación para
+  // daltonismo ΔE 8.8. Son el dorado y el verde del tema, un paso más oscuros.
+  // Los textos de las gráficas NUNCA usan estos colores: van en text / textMuted.
+  chart: {
+    bar: '#C99331', // magnitud (barras y columnas), una sola serie
+    done: '#2FA77F', // estado "hecho" (siempre con ícono ✓)
+    track: palette.superficie2, // fondo de la barra de un medidor
+    grid: palette.borde, // línea base y guías, finas y discretas
+  },
+
+  // Tarjeta de contenido de lección con efecto vidrio (teoría).
+  lessonCardGradient: ['rgba(255, 255, 255, 0.98)', 'rgba(240, 245, 255, 0.85)'],
+  lessonCardBorder: 'rgba(255, 255, 255, 0.5)',
+  lessonCardDivider: 'rgba(0, 0, 0, 0.1)',
+
   // Derivados con transparencia.
   overlay: 'rgba(11, 16, 38, 0.6)',
+  surfaceTranslucent: 'rgba(0, 0, 0, 0.4)', // tarjetas oscuras sobre el fondo de estrellas
   textFaint: 'rgba(154, 163, 199, 0.45)', // líneas punteadas y decoración (no texto)
 };
 

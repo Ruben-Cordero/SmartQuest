@@ -1,6 +1,7 @@
 import { create } from 'axios';
 
 import { API_BASE_URL, API_TIMEOUT_MS } from '../../config/apiConfig';
+import { translateApiMessage } from './apiMessages';
 
 // Cliente central: todas las llamadas a la API pasan por aquí.
 const apiClient = create({
@@ -18,18 +19,35 @@ export function setAuthToken(token) {
   }
 }
 
-// Convierte un error de axios en un mensaje comprensible para el usuario.
+/**
+ * Convierte un error de axios en un mensaje en inglés comprensible para el usuario.
+ * Los mensajes de la API vienen en español: se traducen con apiMessages.js y, si no
+ * se conocen, se usa un texto según el código HTTP. Nunca se muestra el texto original.
+ */
 export function getErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
   if (error?.code === 'ECONNABORTED') {
     return 'The server took too long to respond. Please try again.';
   }
   if (error?.response) {
-    return error.response.data?.message || fallback;
+    const { status, data } = error.response;
+    return translateApiMessage(data?.message, status) || fallback;
   }
   if (error?.request) {
     return 'Could not reach the server. Check your internet connection.';
   }
   return error?.message || fallback;
+}
+
+// Devuelve los datos de la API y conserva el estado HTTP si el servidor respondió.
+export async function pedir(peticion, fallback) {
+  try {
+    const response = await peticion();
+    return response.data?.data;
+  } catch (error) {
+    const apiError = new Error(getErrorMessage(error, fallback));
+    apiError.status = error?.response?.status;
+    throw apiError;
+  }
 }
 
 export default apiClient;

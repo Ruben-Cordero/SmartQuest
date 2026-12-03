@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -10,21 +10,22 @@ import {
   View,
 } from 'react-native';
 
-import { USE_MOCK } from '../../config/apiConfig';
-import { colors, fonts, layout, radius, spacing, typography } from '../../config/theme';
+import { USE_MOCK } from '../../../config/apiConfig';
+import { colors, fonts, layout, radius, spacing, typography } from '../../../config/theme';
 import {
+  Astronaut,
   MessageBubble,
-  Planet,
   ScreenTitle,
   SpaceBackground,
   SpaceButton,
   SpaceCard,
-} from '../../shared/components/space';
-import { useAuth } from '../../shared/context/AuthContext';
-import { MOCK_ACCOUNTS } from '../../shared/services/authService';
+} from '../../../shared/components/space';
+import { useAuth } from '../context/AuthContext';
+import { MOCK_ACCOUNTS } from '../services/authService.mock';
 
 export default function LoginScreen() {
   const { login, aviso } = useAuth();
+  const passwordRef = useRef(null);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [mostrarPassword, setMostrarPassword] = useState(false);
@@ -43,7 +44,7 @@ export default function LoginScreen() {
     setEnviando(true);
     try {
       await login(usuarioIngresado.trim(), passwordIngresada);
-      // Con login exitoso, App.jsx reemplaza esta pantalla por la app.
+      // Con login exitoso, RootNavigator reemplaza esta pantalla por la app.
     } catch (e) {
       setError(e?.message || 'Could not log in. Please try again.');
       setEnviando(false);
@@ -54,23 +55,21 @@ export default function LoginScreen() {
 
   return (
     <SpaceBackground edges={['top', 'bottom', 'left', 'right']} seed="login">
+      {/* Android ajusta la altura; en iOS el scroll ajusta sus márgenes al teclado. */}
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="height"
+        enabled={Platform.OS === 'android'}
       >
         <ScrollView
+          style={styles.flex}
           contentContainerStyle={styles.scrollContent}
+          automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.column}>
-            {/* Planeta decorativo (sin etiqueta: los lectores de pantalla lo ignoran) */}
-            <Planet
-              seed="smartquest-home"
-              theme="cyan"
-              size={120}
-              state="current"
-              style={styles.hero}
-            />
+            {/* Astronauta que flota y saluda (decorativo: el saludo va en el globo) */}
+            <Astronaut size={130} style={styles.hero} />
             <ScreenTitle
               title="SmartQuest"
               subtitle="Your English adventure across the universe."
@@ -94,6 +93,8 @@ export default function LoginScreen() {
                 autoComplete="username"
                 textContentType="username"
                 returnKeyType="next"
+                submitBehavior="submit"
+                onSubmitEditing={() => passwordRef.current?.focus()}
                 editable={!enviando}
                 accessibilityLabelledBy="labelUsuario"
                 accessibilityLabel="Username"
@@ -104,6 +105,7 @@ export default function LoginScreen() {
               </Text>
               <View style={styles.passwordRow}>
                 <TextInput
+                  ref={passwordRef}
                   style={[styles.input, styles.passwordInput]}
                   value={password}
                   onChangeText={setPassword}

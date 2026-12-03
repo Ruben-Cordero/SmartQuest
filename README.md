@@ -36,6 +36,7 @@ Tiene dos roles: **estudiante** y **docente**. El docente cuenta con un panel pa
 | Íconos | `@expo/vector-icons ^15.0.2` | Íconos de la barra inferior y de las pantallas (Ionicons). |
 | Fuentes | `expo-font ~58.0.12`, `@expo-google-fonts/space-grotesk` y `@expo-google-fonts/inter` | Space Grotesk (títulos) e Inter (texto). |
 | Splash | `expo-splash-screen ~58.0.14` | Mantiene el splash visible hasta que cargan las fuentes. |
+| Pronunciación | `expo-speech ~58.0.4` y `expo-audio ~58.0.12` | `expo-speech` lee en voz alta las palabras del glosario (texto a voz del teléfono); `expo-audio` configura el audio para que suene aunque el iPhone esté en modo silencio. |
 | Gráficos | `react-native-svg 15.16.0` | Fondo de estrellas y nebulosas, planetas y caminos del mapa. |
 | Animaciones | `react-native-reanimated 4.7.1` y `react-native-worklets` | Pulso del planeta actual, nave y esqueletos de carga, en el hilo de UI. Expo configura el plugin de babel solo. |
 | axios | `^1.21.0` | Centraliza las llamadas a la API. |
@@ -150,47 +151,55 @@ El punto de entrada es `index.js`, que carga `App.js`, y este renderiza `src/app
 
 ```text
 src/
-├── app/                         # Componente raíz y pantallas generales
+├── app/                         # Arranque de la app
 │   ├── App.jsx                  # Carga las fuentes con el splash visible y luego monta AppContent
-│   ├── AppContent.jsx           # AuthProvider + elige AuthNavigator o AppNavigator según la sesión
-│   ├── fonts.js                 # Archivos de fuente por familia (para useFonts)
-│   └── screens/
-│       ├── LoginScreen.jsx      # Inicio de sesión (con acceso rápido en modo mock)
-│       ├── TeacherHomeScreen.jsx # Panel del docente (pestaña "Panel")
-│       └── ProfileScreen.jsx    # Perfil del usuario y botón "Log out"
+│   ├── AppContent.jsx           # Proveedores globales: zona segura, sesión (AuthProvider) y navegación
+│   └── fonts.js                 # Archivos de fuente por familia (para useFonts)
 ├── config/                      # Configuración compartida
 │   ├── apiConfig.js             # URL de la API, APP_SLUG, USE_MOCK y timeout
 │   ├── roles.js                 # ROLES y ROL_LABELS
 │   └── theme.js                 # Tema espacial: paleta, fuentes, tipografía, espaciados y medidas
-├── navigation/                  # Navegadores de la app
-│   ├── AppNavigator.jsx         # Con sesión: valida el rol y monta MainTabNavigator
-│   ├── AuthNavigator.jsx        # Sin sesión: pantalla de login
+├── navigation/                  # Navegación global
+│   ├── RootNavigator.jsx        # Con sesión → AppNavigator; sin sesión → AuthNavigator
+│   ├── AppNavigator.jsx         # Valida el rol y monta MainTabNavigator
+│   ├── AuthNavigator.jsx        # Pantalla de login
 │   ├── MainTabNavigator.jsx     # Barra inferior. Estudiante: Galaxy · Glossary · Profile. Docente: Dashboard · Profile
 │   ├── tabRoutes.js             # Nombres de las pestañas (MAIN_TABS)
-│   └── screenOptions.js         # Estilo común del header
-├── features/                    # Funcionalidades de la app (cada una con screens/, components/ y services/)
-│   ├── lessons/                 # Unidades y lecciones de inglés
-│   │   ├── components/          # galaxy/ (piezas del mapa), LessonExample y PronunciationButton
-│   │   ├── navigation/          # EnglishNavigator (temas → lección) y routes.js
-│   │   ├── screens/             # GalaxyMapScreen, LessonDetailScreen y GlossaryScreen
-│   │   ├── services/            # inglesApi.js (API) y lessons.js (normalizeUnits)
-│   │   └── index.js             # Exporta EnglishNavigator, ENGLISH_ROUTES y GlossaryScreen
-│   ├── quiz/                    # Cuestionarios
-│   ├── vocabulary/              # Glosario: palabra, definición, pronunciación, tiempo verbal, audio y ejemplo
-│   ├── progress/                # Progreso del estudiante
-│   └── teacher-dashboard/       # Panel del docente
+│   ├── screenOptions.js         # Estilo común de las cabeceras
+│   └── navigationTheme.js       # Colores base de React Navigation
+├── features/                    # Una carpeta por funcionalidad; cada una expone lo público en su index.js
+│   ├── auth/                    # Sesión: AuthContext (useAuth), LoginScreen, authService (+ mock y mensajes)
+│   ├── profile/                 # ProfileScreen
+│   ├── teacher-dashboard/       # Panel docente (pestaña Dashboard): TeacherNavigator con cursos →
+│   │                            #   estudiantes (avance) → detalle por lección (aciertos y errores)
+│   ├── lessons/                 # Módulo de Inglés: mapa de galaxias, lección, glosario (ver más abajo)
+│   ├── quiz/                    # Cuestionarios (reservado)
+│   ├── vocabulary/              # Vocabulario (reservado)
+│   └── progress/                # Progreso del estudiante (reservado)
 └── shared/                      # Código común a varias funcionalidades
-    ├── components/              # Componentes UI reutilizables
-    │   ├── Button.jsx           # Alias de SpaceButton (compatibilidad)
-    │   ├── LoadingView.jsx      # Pantalla de carga
-    │   └── space/               # Tema espacial: SpaceBackground, Planet, SpaceCard, LightCard,
+    ├── components/
+    │   ├── ErrorState.jsx       # Mensaje de error + botón "Retry"
+    │   ├── LoadingState.jsx     # Indicador de carga con mensaje (dentro de una pantalla)
+    │   ├── LoadingView.jsx      # Pantalla de carga completa
+    │   └── space/               # Tema espacial: SpaceBackground, Planet, Astronaut, SpaceCard, LightCard,
     │                            # SpaceButton, ScreenTitle, MessageBubble, ProgressBar y Avatar (index.js)
-    ├── context/
-    │   └── AuthContext.jsx      # AuthProvider y useAuth(): usuario, token, rol, login, logout...
-    └── services/
-        ├── apiClient.js         # Cliente axios central
-        └── authService.js       # login, getMe y logout (mock o API real)
+    ├── hooks/
+    │   └── useAsyncResource.js  # Carga de datos con estados loading / success / error y retry()
+    ├── services/
+    │   ├── apiClient.js         # Cliente axios central: token, pedir() y errores con su código HTTP
+    │   └── apiMessages.js       # Traduce al inglés los mensajes de la API (vienen en español)
+    └── styles/
+        └── layout.js            # screenContent: contenedor estándar de pantalla
 ```
+
+### Reglas de arquitectura
+
+- **Por funcionalidad:** cada pantalla vive en `src/features/<funcionalidad>/` junto a sus componentes y servicios. Desde fuera se importa solo lo que expone su `index.js` (por ejemplo, `import { useAuth } from '../features/auth'`).
+- **Capas:** las pantallas no llaman a `axios` ni a `fetch`; usan los servicios de su funcionalidad (`inglesApi.js`, `authService.js`), que usan `apiClient.js`. La lógica pura (cálculos, adaptar datos de la API) va en `services/` sin React, para poder probarla.
+- **Pantallas delgadas:** una pantalla solo arma componentes. La lógica con estado va en `hooks/` y la API o los cálculos en `services/`. Los componentes de una pantalla se agrupan en una subcarpeta de `components/` (por ejemplo `components/lesson/`).
+- **Sin duplicar:** para cargar datos usa `useAsyncResource`; para carga y error, `LoadingState` y `ErrorState`; para el contenedor de pantalla, `screenContent`; para la UI, los componentes de `shared/components/space`.
+- **Sin valores sueltos:** colores, tamaños y espacios salen siempre de `src/config/theme.js` (los dibujos SVG pueden tener su propia paleta).
+- **`shared/`** solo contiene lo que usan dos o más funcionalidades.
 
 ### Idioma de la app
 
@@ -205,7 +214,7 @@ La app es un universo: cada **unidad** es una **galaxia** y cada **lección** un
 - Fuentes: `fonts.display` / `fonts.heading` (Space Grotesk) para títulos, botones y pestañas; `fonts.body`, `fonts.bodyMedium` y `fonts.bodyBold` (Inter) para el texto de lectura (mínimo 16). Con fuentes personalizadas no uses `fontWeight`: usa la familia correspondiente.
 - Colores: fondo oscuro (`colors.background`), tarjetas (`colors.surface`), dorado (`colors.primary`) para estrellas y la acción principal, verde energía (`colors.energy`) para aciertos y progreso. `colors.danger` es **solo** para errores, respuestas incorrectas o salir.
 - El contenido de lectura de las lecciones va en una tarjeta **clara**: `LightCard` con texto `colors.onLessonCard`.
-- Usa los componentes de `src/shared/components/space` (`SpaceBackground`, `Planet`, `SpaceCard`, `LightCard`, `SpaceButton`, `ScreenTitle`, `MessageBubble`, `ProgressBar`, `Avatar`).
+- Usa los componentes de `src/shared/components/space` (`SpaceBackground`, `Planet`, `Astronaut`, `SpaceCard`, `LightCard`, `SpaceButton`, `ScreenTitle`, `MessageBubble`, `ProgressBar`, `Avatar`).
 - Animaciones con `react-native-reanimated` y respetando "reducir movimiento" (`useReducedMotion()` o `.reduceMotion(ReduceMotion.System)`).
 - Botones y planetas tocables de al menos 48 px y con `accessibilityLabel`.
 - XP, rachas, ranking y nivel del usuario **no se muestran**: la API todavía no los tiene (no se inventan).
@@ -216,22 +225,31 @@ El módulo vive en `src/features/lessons/` (las guías antiguas dicen `src/modul
 
 ```text
 src/features/lessons/
+├── screens/                       # Pantallas: solo arman piezas (sin lógica de datos)
+│   ├── GalaxyMapScreen.jsx        # Rubén (T06–T08, T16) · mapa de galaxias y planetas
+│   ├── LessonDetailScreen.jsx     # Estrella (T09–T11) · detalle de la lección (route.params.lessonId)
+│   └── GlossaryScreen.jsx         # Liam (T14, T15, T20) · glosario (pestaña Glossary)
 ├── components/
-│   ├── galaxy/                  # Rubén · piezas del mapa: GalaxyHeader, GalaxyCard, PlanetPath, SpaceShip, BlackHole, MapSkeleton
-│   ├── LessonExample.jsx        # Liam (T12) · ejemplo de una lección en una LightCard
-│   └── PronunciationButton.jsx  # Liam (T20) · botón de audio de pronunciación (pendiente)
+│   ├── galaxy/                    # Rubén · GalaxyHeader, GalaxySection, GalaxyCard, PlanetPath,
+│   │                              #   SpaceShip, BlackHole y MapSkeleton
+│   ├── lesson/                    # Estrella · LessonHeader, LessonSectionCard (teoría) y LessonAction
+│   ├── glossary/                  # Liam · TermCard y GlossarySearchBar
+│   ├── LessonExample.jsx          # Liam (T12) · ejemplos de la lección (lo usa LessonDetailScreen)
+│   └── PronunciationButton.jsx    # Liam (T20) · pronunciación por voz (expo-speech)
+├── hooks/                         # Lógica con estado de React
+│   ├── useCenterOnCurrentPlanet.js  # Rubén · centra el mapa en el planeta actual
+│   ├── useLesson.js               # Estrella · carga la lección (GET /lecciones/:id)
+│   ├── useMarkAsStudied.js        # Estrella · marca la lección como estudiada
+│   └── useGlossarySearch.js       # Liam · búsqueda con espera de 400 ms
+├── services/                      # API y lógica pura (sin React, se puede probar sola)
+│   ├── inglesApi.js               # Marvin (T03) · ÚNICO servicio de la API del módulo
+│   ├── lessons.js                 # Rubén · normalizeUnits(): adapta la respuesta de /contenidos
+│   └── galaxy.js                  # Rubén · buildGalaxies(), galaxyName() y geometría del camino
 ├── navigation/
-│   ├── EnglishNavigator.jsx     # Rubén · stack mapa de galaxias → detalle del planeta
-│   └── routes.js                # Rubén · nombres de rutas (ENGLISH_ROUTES)
-├── screens/
-│   ├── GalaxyMapScreen.jsx      # Rubén (T06, T07, T08, T16) · mapa de galaxias y planetas
-│   ├── LessonDetailScreen.jsx   # Estrella (T09–T11) · detalle de lección (recibe route.params.lessonId)
-│   └── GlossaryScreen.jsx       # Liam (T14, T15, T20) · glosario (pestaña Glossary)
-├── services/
-│   ├── inglesApi.js             # Marvin (T03) · ÚNICO servicio de la API del módulo
-│   ├── lessons.js               # Rubén · normalizeUnits(): adapta la respuesta de /contenidos
-│   └── galaxy.js                # Rubén · buildGalaxies() y geometría del camino del mapa
-└── index.js                     # Rubén · exporta EnglishNavigator, ENGLISH_ROUTES y GlossaryScreen
+│   ├── EnglishNavigator.jsx       # Rubén · stack mapa de galaxias → detalle del planeta
+│   ├── routes.js                  # Rubén · ENGLISH_ROUTES (TOPICS, LESSON_DETAIL, QUIZ, QUIZ_RESULT, UNIT_REVIEW)
+│   └── placeholders/              # Temporal: UnitReviewPlaceholder hasta que Liam suba T36
+└── index.js                       # Rubén · exporta EnglishNavigator, ENGLISH_ROUTES, GalaxyMapScreen y GlossaryScreen
 ```
 
 La tab bar (`src/navigation/MainTabNavigator.jsx`, de Rubén) monta `EnglishNavigator` en la pestaña **Galaxy** y `GlossaryScreen` en la pestaña **Glossary**.
@@ -246,6 +264,24 @@ Funciones de `inglesApi.js` (todas usan el cliente central con token, devuelven 
 | `buscarGlosario(q)` | `GET /glosarios/ingles` (con `?q=` solo si hay texto) |
 
 > **Regla:** cada uno edita solo sus archivos. Si necesitas una llamada nueva a la API, pídesela a Marvin para que la agregue en `inglesApi.js`.
+
+### Panel docente (`src/features/teacher-dashboard/`)
+
+```text
+teacher-dashboard/
+├── navigation/   # TeacherNavigator: COURSES → STUDENTS (dashboard del curso) → STUDENT_DETAIL
+├── screens/      # TeacherDashboardScreen (selector de curso), CourseDashboardScreen, StudentDetailScreen
+├── components/   # CourseCard, StudentRow, StudentListSkeleton, LessonAttempt, AnswerRow
+├── hooks/        # useCourseDashboard (curso completo), useStudentActivity (un estudiante)
+└── services/     # teacherApi.js (Marvin, T21) · teacherDashboard.js y courseStats.js (lógica pura)
+```
+
+**Dashboard del curso:** indicadores (estudiantes, actividades hechas, promedio de cuestionarios, avance general), barras de lecciones completadas por estudiante, columnas por **hora del día** en que se completan las actividades, cuadrícula de quién hizo qué, avance por lección, promedio de cuestionarios por estudiante y la lista de estudiantes. **Detalle del estudiante:** sus indicadores, sus horas y cada lección con sus respuestas.
+
+- Las gráficas son componentes reutilizables en `src/shared/components/charts/` (`ChartCard`, `KpiGrid`, `BarList`, `HourColumnChart`, `CompletionGrid`). Usan `colors.chart` del tema: colores validados para modo oscuro (luminosidad, contraste ≥ 3:1 y daltonismo). Los valores siempre van escritos en texto; nunca dependen solo del color.
+- **Horas:** la API solo guarda **cuándo** se completó cada lección (`fechaCompletado`) o el intento vigente de un cuestionario (`fechaEjecucion`). No registra cuánto tiempo practica un estudiante; la gráfica muestra la hora del día, en la hora local del teléfono.
+- **Costo:** la API no tiene un resumen por curso. El dashboard pide el detalle de cada estudiante en cada lección, 8 a la vez (16 pedidos ≈ 6 s). Con cursos grandes conviene pedir a la docente una ruta de resumen.
+- Los cursos salen de `usuario.cursos` (sesión). Con un solo curso entra directo; sin cursos muestra "No courses assigned". Un 403 (curso ajeno) muestra "You are not assigned to this course" sin Retry.
 
 ### Sesión y roles
 
