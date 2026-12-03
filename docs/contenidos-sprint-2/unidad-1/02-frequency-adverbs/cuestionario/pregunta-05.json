@@ -1,0 +1,26 @@
+{
+  "enunciado": "Tom takes the bus on some school days, but not all. Which sentence matches?",
+  "orden": 5,
+  "opciones": [
+    {
+      "texto": "Tom sometimes takes the bus to school.",
+      "esCorrecta": true,
+      "explicacion": "Sometimes fits an action that happens on some days."
+    },
+    {
+      "texto": "Tom always takes the bus to school.",
+      "esCorrecta": false,
+      "explicacion": "Always would mean every school day."
+    },
+    {
+      "texto": "Tom never takes the bus to school.",
+      "esCorrecta": false,
+      "explicacion": "Never would mean zero school days."
+    },
+    {
+      "texto": "Tom takes the bus every school day.",
+      "esCorrecta": false,
+      "explicacion": "Every school day would include all days, which contradicts the description."
+    }
+  ]
+}

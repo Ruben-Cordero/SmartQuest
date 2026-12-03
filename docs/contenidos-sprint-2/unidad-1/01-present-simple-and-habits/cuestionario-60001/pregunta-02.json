@@ -1,0 +1,26 @@
+{
+  "enunciado": "Choose the correct verb: Mia ___ to school by bus every morning.",
+  "orden": 2,
+  "opciones": [
+    {
+      "texto": "go",
+      "esCorrecta": false,
+      "explicacion": "Use go with I, you, we, or they."
+    },
+    {
+      "texto": "going",
+      "esCorrecta": false,
+      "explicacion": "Going needs a form of be to work as the main verb here."
+    },
+    {
+      "texto": "goes",
+      "esCorrecta": true,
+      "explicacion": "With Mia (she), add -es to go."
+    },
+    {
+      "texto": "went",
+      "esCorrecta": false,
+      "explicacion": "Went describes a past action. The sentence describes a routine."
+    }
+  ]
+}

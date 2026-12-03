@@ -1,0 +1,26 @@
+{
+  "enunciado": "Which question asks about a finished action yesterday?",
+  "orden": 5,
+  "opciones": [
+    {
+      "texto": "Did Maya called her friend yesterday?",
+      "esCorrecta": false,
+      "explicacion": "Did already shows past tense. Use call."
+    },
+    {
+      "texto": "Does Maya call her friend yesterday?",
+      "esCorrecta": false,
+      "explicacion": "Does asks about the present. Yesterday requires Did here."
+    },
+    {
+      "texto": "Did Maya call her friend yesterday?",
+      "esCorrecta": true,
+      "explicacion": "Use Did + subject + base verb to ask about the past."
+    },
+    {
+      "texto": "Did Maya calls her friend yesterday?",
+      "esCorrecta": false,
+      "explicacion": "Use the base form call after Did."
+    }
+  ]
+}

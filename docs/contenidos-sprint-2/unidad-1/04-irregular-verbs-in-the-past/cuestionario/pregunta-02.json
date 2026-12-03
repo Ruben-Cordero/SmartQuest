@@ -1,0 +1,26 @@
+{
+  "enunciado": "Complete the sentence: Sam ___ an apple after lunch yesterday.",
+  "orden": 2,
+  "opciones": [
+    {
+      "texto": "eats",
+      "esCorrecta": false,
+      "explicacion": "Eats describes a present action or habit."
+    },
+    {
+      "texto": "eated",
+      "esCorrecta": false,
+      "explicacion": "Eat is irregular. Its past form is ate."
+    },
+    {
+      "texto": "eaten",
+      "esCorrecta": false,
+      "explicacion": "Eaten is the past participle. Use ate in this simple past sentence."
+    },
+    {
+      "texto": "ate",
+      "esCorrecta": true,
+      "explicacion": "Ate is the simple past form of eat."
+    }
+  ]
+}

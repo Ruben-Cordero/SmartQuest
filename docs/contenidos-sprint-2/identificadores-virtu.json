@@ -1,0 +1,115 @@
+{
+  "contenidoId": 5,
+  "unidad1": {
+    "unidadId": 5,
+    "lecciones": [
+      {
+        "carpeta": "01-present-simple-and-habits",
+        "leccionId": 5,
+        "cuestionarioId": 60001
+      },
+      {
+        "carpeta": "02-frequency-adverbs",
+        "leccionId": 60001,
+        "cuestionarioId": 150001,
+        "preguntasConfirmadas": [
+          {
+            "orden": 1,
+            "preguntaId": 150001
+          },
+          {
+            "orden": 2,
+            "preguntaId": 150002
+          },
+          {
+            "orden": 3,
+            "preguntaId": 150003
+          },
+          {
+            "orden": 4,
+            "preguntaId": 150004
+          },
+          {
+            "orden": 5,
+            "preguntaId": 150005
+          }
+        ]
+      },
+      {
+        "carpeta": "03-past-simple-regular-verbs",
+        "leccionId": 60002,
+        "cuestionarioId": 150002,
+        "preguntasConfirmadas": [
+          {
+            "orden": 1,
+            "preguntaId": 150006
+          },
+          {
+            "orden": 2,
+            "preguntaId": 150007
+          },
+          {
+            "orden": 3,
+            "preguntaId": 150008
+          },
+          {
+            "orden": 4,
+            "preguntaId": 150009
+          },
+          {
+            "orden": 5,
+            "preguntaId": 150010
+          }
+        ]
+      },
+      {
+        "carpeta": "04-irregular-verbs-in-the-past",
+        "leccionId": 60003,
+        "cuestionarioId": 150003,
+        "preguntasConfirmadas": [
+          {
+            "orden": 1,
+            "preguntaId": 150011
+          },
+          {
+            "orden": 2,
+            "preguntaId": 150012
+          },
+          {
+            "orden": 3,
+            "preguntaId": 150013
+          },
+          {
+            "orden": 4,
+            "preguntaId": 150014
+          },
+          {
+            "orden": 5,
+            "preguntaId": 150015
+          }
+        ]
+      }
+    ]
+  },
+  "unidad2": {
+    "unidadId": 120001,
+    "lecciones": [
+      {
+        "carpeta": "01-present-continuous",
+        "leccionId": 150001
+      },
+      {
+        "carpeta": "02-future-with-going-to",
+        "leccionId": 150002
+      },
+      {
+        "carpeta": "03-future-with-will",
+        "leccionId": 150003
+      },
+      {
+        "carpeta": "04-comparative-and-superlative-adjectives",
+        "leccionId": 150004
+      }
+    ]
+  }
+}

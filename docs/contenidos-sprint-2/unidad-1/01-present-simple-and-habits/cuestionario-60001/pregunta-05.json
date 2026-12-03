@@ -1,0 +1,26 @@
+{
+  "enunciado": "Which sentence correctly describes Leo's Friday routine?",
+  "orden": 5,
+  "opciones": [
+    {
+      "texto": "On Fridays, Leo wash the dishes after dinner.",
+      "esCorrecta": false,
+      "explicacion": "Leo means he, so wash needs -es."
+    },
+    {
+      "texto": "On Fridays, Leo is wash the dishes after dinner.",
+      "esCorrecta": false,
+      "explicacion": "The present simple uses washes here without is."
+    },
+    {
+      "texto": "On Fridays, Leo washes the dishes after dinner.",
+      "esCorrecta": true,
+      "explicacion": "Washes is the correct form with Leo, and On Fridays signals a routine."
+    },
+    {
+      "texto": "On Fridays, Leo washing the dishes after dinner.",
+      "esCorrecta": false,
+      "explicacion": "Washing alone cannot serve as the main verb here."
+    }
+  ]
+}

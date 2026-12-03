@@ -1,0 +1,26 @@
+{
+  "enunciado": "Choose the correct negative sentence.",
+  "orden": 3,
+  "opciones": [
+    {
+      "texto": "I didn't see the bus yesterday.",
+      "esCorrecta": true,
+      "explicacion": "Use the base form see after didn't."
+    },
+    {
+      "texto": "I didn't saw the bus yesterday.",
+      "esCorrecta": false,
+      "explicacion": "Saw is a past form. Didn't already marks the past."
+    },
+    {
+      "texto": "I don't see the bus yesterday.",
+      "esCorrecta": false,
+      "explicacion": "Don't marks the present. Use didn't with yesterday."
+    },
+    {
+      "texto": "I not saw the bus yesterday.",
+      "esCorrecta": false,
+      "explicacion": "Use didn't plus see to form the negative."
+    }
+  ]
+}

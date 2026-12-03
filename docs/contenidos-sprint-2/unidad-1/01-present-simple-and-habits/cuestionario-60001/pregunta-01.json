@@ -1,0 +1,26 @@
+{
+  "enunciado": "Choose the correct verb: I ___ breakfast at seven every day.",
+  "orden": 1,
+  "opciones": [
+    {
+      "texto": "eat",
+      "esCorrecta": true,
+      "explicacion": "Use the base form after I in the present simple."
+    },
+    {
+      "texto": "eats",
+      "esCorrecta": false,
+      "explicacion": "Use eats with he, she, or it."
+    },
+    {
+      "texto": "eating",
+      "esCorrecta": false,
+      "explicacion": "Eating needs a form of be in a continuous tense."
+    },
+    {
+      "texto": "ate",
+      "esCorrecta": false,
+      "explicacion": "Ate is past simple. This sentence describes a habit."
+    }
+  ]
+}

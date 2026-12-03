@@ -1,0 +1,26 @@
+{
+  "enunciado": "Choose the correct question.",
+  "orden": 4,
+  "opciones": [
+    {
+      "texto": "How often you read at night?",
+      "esCorrecta": false,
+      "explicacion": "Use do before you in this question."
+    },
+    {
+      "texto": "How often does you read at night?",
+      "esCorrecta": false,
+      "explicacion": "Use do with you."
+    },
+    {
+      "texto": "How often do you read at night?",
+      "esCorrecta": true,
+      "explicacion": "Use How often + do + you + the base verb read."
+    },
+    {
+      "texto": "How often do you reads at night?",
+      "esCorrecta": false,
+      "explicacion": "Use the base form read after do."
+    }
+  ]
+}

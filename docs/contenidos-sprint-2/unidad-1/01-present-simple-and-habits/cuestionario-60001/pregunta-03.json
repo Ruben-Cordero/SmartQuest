@@ -1,0 +1,26 @@
+{
+  "enunciado": "Complete the sentence: We ___ TV before school.",
+  "orden": 3,
+  "opciones": [
+    {
+      "texto": "doesn't watch",
+      "esCorrecta": false,
+      "explicacion": "Use doesn't with he, she, or it."
+    },
+    {
+      "texto": "don't watches",
+      "esCorrecta": false,
+      "explicacion": "Use the base form watch after don't."
+    },
+    {
+      "texto": "not watch",
+      "esCorrecta": false,
+      "explicacion": "Use don't before the base verb to make this negative."
+    },
+    {
+      "texto": "don't watch",
+      "esCorrecta": true,
+      "explicacion": "Use don't plus the base verb watch with we."
+    }
+  ]
+}

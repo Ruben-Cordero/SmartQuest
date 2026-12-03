@@ -1,0 +1,26 @@
+{
+  "enunciado": "Complete both gaps: Last night, Ana ___ home early and ___ dinner.",
+  "orden": 5,
+  "opciones": [
+    {
+      "texto": "came / make",
+      "esCorrecta": false,
+      "explicacion": "Came is correct, but the second verb also needs the past form made."
+    },
+    {
+      "texto": "come / made",
+      "esCorrecta": false,
+      "explicacion": "Made is correct, but the past of come is came."
+    },
+    {
+      "texto": "comed / maked",
+      "esCorrecta": false,
+      "explicacion": "Come and make are irregular. Their past forms are came and made."
+    },
+    {
+      "texto": "came / made",
+      "esCorrecta": true,
+      "explicacion": "Came and made are the past forms of come and make. Both actions are finished."
+    }
+  ]
+}
