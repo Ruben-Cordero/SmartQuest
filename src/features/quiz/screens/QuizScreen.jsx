@@ -1,6 +1,6 @@
-import { useIsFocused } from '@react-navigation/native';
-import { useEffect, useRef } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { useIsFocused, usePreventRemove } from '@react-navigation/native';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { colors, fonts, spacing, typography } from '../../../config/theme';
 import ErrorState from '../../../shared/components/ErrorState';
@@ -9,18 +9,57 @@ import { ProgressBar, SpaceBackground, SpaceButton } from '../../../shared/compo
 import { screenContent } from '../../../shared/styles/layout';
 import { ENGLISH_ROUTES } from '../../lessons/navigation/routes';
 import QuestionCard from '../components/QuestionCard';
+import QuizTimer from '../components/QuizTimer';
 import { useQuiz } from '../hooks/useQuiz';
+import { useQuizTimer } from '../hooks/useQuizTimer';
 
 const EDGES = ['left', 'right', 'bottom'];
 
 function QuizContent({ navigation, cuestionarioId, leccionId }) {
   const quiz = useQuiz(navigation, cuestionarioId);
-  const { attempt, error, index, pending, feedback, result, selectedId } = quiz;
+  const {
+    abandon,
+    attempt,
+    deadline,
+    error,
+    expired,
+    index,
+    pending,
+    feedback,
+    result,
+    selectedId,
+  } = quiz;
   const isFocused = useIsFocused();
   const openedResult = useRef(false);
+  const [exitAction, setExitAction] = useState(null);
+  const remaining = useQuizTimer(deadline, !expired && !result, quiz.expire);
+
+  usePreventRemove(!result && Boolean(attempt || pending === 'start'), ({ data }) => {
+    setExitAction((current) => current ?? data.action);
+  });
 
   useEffect(() => {
-    if (!result || !isFocused || openedResult.current) return;
+    if (!exitAction) return;
+    Alert.alert(
+      'Leave quiz?',
+      'Your current attempt will end on this device.',
+      [
+        { text: 'Stay', style: 'cancel', onPress: () => setExitAction(null) },
+        {
+          text: 'Leave',
+          style: 'destructive',
+          onPress: () => {
+            abandon();
+            navigation.dispatch(exitAction);
+          },
+        },
+      ],
+      { cancelable: false },
+    );
+  }, [abandon, exitAction, navigation]);
+
+  useEffect(() => {
+    if (!result || !isFocused || exitAction || openedResult.current) return;
     openedResult.current = true;
     navigation.replace(ENGLISH_ROUTES.QUIZ_RESULT, {
       resultado: result,
@@ -29,7 +68,7 @@ function QuizContent({ navigation, cuestionarioId, leccionId }) {
       cuestionarioId,
       leccionId,
     });
-  }, [attempt, cuestionarioId, isFocused, leccionId, navigation, result]);
+  }, [attempt, cuestionarioId, exitAction, isFocused, leccionId, navigation, result]);
 
   if (!attempt && !error) return <LoadingState message="Loading quiz..." />;
 
@@ -43,12 +82,35 @@ function QuizContent({ navigation, cuestionarioId, leccionId }) {
 
   if (result) return <LoadingState message="Opening results..." />;
 
+  if (deadline == null) {
+    return (
+      <ScrollView contentContainerStyle={[screenContent, styles.content]}>
+        <ErrorState message="The quiz time limit is unavailable." />
+        <SpaceButton title="Return to Lesson" onPress={() => navigation.goBack()} />
+      </ScrollView>
+    );
+  }
+
+  if (expired) {
+    return (
+      <ScrollView contentContainerStyle={[screenContent, styles.content]}>
+        <QuizTimer seconds={0} />
+        {pending || !error ? (
+          <LoadingState message="Time is up. Finishing quiz..." />
+        ) : (
+          <ErrorState message={`Time is up. ${error}`} onRetry={quiz.finish} />
+        )}
+      </ScrollView>
+    );
+  }
+
   const question = attempt.preguntas[index];
   const total = attempt.preguntas.length;
   const lastQuestion = index === total - 1;
 
   return (
     <ScrollView key={question.id} contentContainerStyle={[screenContent, styles.content]}>
+      {remaining != null ? <QuizTimer seconds={remaining} /> : null}
       <Text style={styles.progress}>
         Question {index + 1} of {total}
       </Text>

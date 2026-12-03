@@ -17,8 +17,11 @@ const ALREADY_CONFIRMED_MESSAGES = new Set([
 
 function createSession(cuestionarioId) {
   const listeners = new Set();
+  let abandoned = false;
   let state = {
     attempt: null,
+    deadline: null,
+    expired: false,
     index: 0,
     selectedId: null,
     feedback: null,
@@ -33,14 +36,17 @@ function createSession(cuestionarioId) {
   }
 
   async function run(action, request, onError = (error) => update({ error: error.message })) {
-    if (state.pending) return;
+    if (abandoned || state.pending) return;
     update({ pending: action, error: null });
     try {
       await request();
     } catch (error) {
       onError(error);
     } finally {
+      if (action !== 'start') expire();
       update({ pending: null });
+      // Si el plazo venció durante el envío, se cierra después de recibir su respuesta.
+      if (action === 'answer' && state.expired) finish();
     }
   }
 
@@ -51,7 +57,10 @@ function createSession(cuestionarioId) {
       if (attempt?.intentoId == null || !attempt.preguntas?.length) {
         throw new Error('The server returned an incomplete quiz.');
       }
-      update({ attempt });
+      const seconds = attempt.tiempoLimiteSegundos;
+      const deadline =
+        Number.isFinite(seconds) && seconds >= 0 ? Date.now() + seconds * 1000 : null;
+      update({ attempt, deadline });
     });
   }
 
@@ -60,6 +69,7 @@ function createSession(cuestionarioId) {
   }
 
   function select(questionId, optionId) {
+    if (abandoned || expire() || state.deadline == null) return;
     const question = currentQuestion();
     if (state.pending || state.feedback || question?.id !== questionId) return;
     if (question?.opciones.some((option) => option.id === optionId)) {
@@ -68,6 +78,7 @@ function createSession(cuestionarioId) {
   }
 
   function confirm(questionId) {
+    if (abandoned || expire() || state.deadline == null) return;
     if (state.feedback || state.selectedId == null || currentQuestion()?.id !== questionId) return;
     return run(
       'answer',
@@ -94,6 +105,7 @@ function createSession(cuestionarioId) {
   }
 
   function advance(questionId) {
+    if (abandoned || expire() || state.deadline == null) return;
     if (state.pending || !state.feedback || state.result || currentQuestion()?.id !== questionId) {
       return;
     }
@@ -101,6 +113,11 @@ function createSession(cuestionarioId) {
       update({ index: state.index + 1, selectedId: null, feedback: null, error: null });
       return;
     }
+    return finish();
+  }
+
+  function finish() {
+    if (!state.attempt || state.result) return;
     return run('finish', async () => {
       const result = await finalizarCuestionario(state.attempt.intentoId);
       if (result?.intentoId !== state.attempt.intentoId) {
@@ -108,6 +125,17 @@ function createSession(cuestionarioId) {
       }
       update({ result });
     });
+  }
+
+  function expire() {
+    if (state.expired) return true;
+    if (abandoned || state.result || state.deadline == null || Date.now() < state.deadline) {
+      return false;
+    }
+    update({ expired: true });
+    // Un cierre que ya está en curso cuenta como el intento de finalización.
+    if (!state.pending) finish();
+    return true;
   }
 
   return {
@@ -123,6 +151,11 @@ function createSession(cuestionarioId) {
     select,
     confirm,
     advance,
+    expire,
+    finish,
+    abandon() {
+      abandoned = true;
+    },
   };
 }
 
@@ -142,5 +175,8 @@ export function useQuiz(navigation, cuestionarioId) {
     select: session.select,
     confirm: session.confirm,
     advance: session.advance,
+    expire: session.expire,
+    finish: session.finish,
+    abandon: session.abandon,
   };
 }
