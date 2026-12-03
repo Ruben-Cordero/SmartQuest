@@ -15,6 +15,7 @@ import LessonSectionCard from '../components/lesson/LessonSectionCard';
 import LessonExample from '../components/LessonExample';
 import { useLesson } from '../hooks/useLesson';
 import { useMarkAsStudied } from '../hooks/useMarkAsStudied';
+import { ENGLISH_ROUTES } from '../navigation/routes';
 
 // La barra de pestañas está oculta aquí: se respeta la zona segura inferior.
 const EDGES = ['left', 'right', 'bottom'];
@@ -32,7 +33,7 @@ function LessonError({ message, onBack }) {
 
 export default function LessonDetailScreen({ route, navigation }) {
   const lessonId = route?.params?.lessonId;
-  const { leccion, status, error } = useLesson(lessonId);
+  const { leccion, quizPassed, status, error } = useLesson(lessonId);
   const progreso = useMarkAsStudied(lessonId, leccion?.estadoEstudiante);
 
   function renderContent() {
@@ -60,11 +61,21 @@ export default function LessonDetailScreen({ route, navigation }) {
         <LessonExample ejemplo={leccion?.ejemplo} />
         <LessonAction
           hasQuiz={leccion?.tieneCuestionario === true}
+          quizPassed={quizPassed}
           timeLimitSeconds={leccion?.tiempoLimiteSegundos}
           status={progreso.estado}
           marking={progreso.marcando}
           error={progreso.error}
           onMarkAsStudied={progreso.marcar}
+          onStartQuiz={
+            leccion?.cuestionarioId
+              ? () =>
+                  navigation.navigate(ENGLISH_ROUTES.QUIZ, {
+                    cuestionarioId: leccion.cuestionarioId,
+                    leccionId: leccion.id ?? lessonId,
+                  })
+              : undefined
+          }
         />
       </ScrollView>
     );

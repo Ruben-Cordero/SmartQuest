@@ -50,6 +50,13 @@ export function finalizarCuestionario(intentoId) {
   );
 }
 
+export function getHistorialCuestionario(cuestionarioId) {
+  return pedir(
+    () => apiClient.get(`/cuestionarios/${encodeURIComponent(cuestionarioId)}/historial`),
+    'Could not load the quiz history.',
+  );
+}
+
 /**
  * GET /glosarios/{APP_SLUG}: lista el glosario o busca en él.
  * El parámetro ?q= solo se envía si q tiene texto.
