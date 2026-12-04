@@ -1,9 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
+import { useOfflineStatus } from '../../../shared/hooks/useOfflineStatus';
 import { marcarSinConexion } from '../../../shared/services/connectionStatus';
+import { AUTH_ERRORS } from '../services/authErrors';
 import * as authService from '../services/authService';
 
 const AuthContext = createContext(null);
+const INTERVALO_RECONEXION_MS = 15000;
+const TIEMPO_RECONEXION_MS = 5000;
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
@@ -12,42 +16,26 @@ export function AuthProvider({ children }) {
   const [cargando, setCargando] = useState(true);
   // Mensaje para mostrar en el login tras un cierre de sesión forzado (p. ej. rol no reconocido).
   const [aviso, setAviso] = useState(null);
+  const sinConexion = useOfflineStatus();
 
   useEffect(() => {
     let activo = true;
 
-    async function restaurarSesion() {
-      let tokenGuardado = null;
+    async function recuperarSesion() {
       try {
-        tokenGuardado = await authService.getStoredToken();
-        if (!tokenGuardado) return;
-        const usuarioActual = await authService.getMe();
-        if (activo) {
-          setToken(tokenGuardado);
-          setUsuario(usuarioActual);
+        const sesion = await authService.restaurarSesion();
+        if (activo && sesion) {
+          setToken(sesion.token);
+          setUsuario(sesion.usuario);
         }
       } catch (error) {
-        // T39: sin conexión no se cierra la sesión; se abre con el usuario guardado
-        // y las pantallas muestran el contenido guardado con el aviso offline.
-        if (tokenGuardado && error?.sinConexion) {
-          const usuarioGuardado = await authService.restaurarSinConexion().catch(() => null);
-          if (usuarioGuardado) {
-            marcarSinConexion(true);
-            if (activo) {
-              setToken(tokenGuardado);
-              setUsuario(usuarioGuardado);
-            }
-            return;
-          }
-        }
-        // Token inválido o vencido: se descarta y se pide iniciar sesión de nuevo.
-        await authService.logout().catch(() => {});
+        if (activo) setAviso(error?.message || AUTH_ERRORS.RESTORE_FAILED);
       } finally {
         if (activo) setCargando(false);
       }
     }
 
-    restaurarSesion();
+    recuperarSesion();
     return () => {
       activo = false;
     };
@@ -70,6 +58,36 @@ export function AuthProvider({ children }) {
       setAviso(typeof mensaje === 'string' ? mensaje : null);
     }
   }, []);
+
+  useEffect(() => {
+    if (!token || !sinConexion) return undefined;
+
+    // Mientras se muestra la copia local, comprobar la recuperación sin escrituras.
+    const controlador = new AbortController();
+    let espera = setTimeout(comprobarConexion, INTERVALO_RECONEXION_MS);
+
+    async function comprobarConexion() {
+      try {
+        await authService.getMe(token, {
+          signal: controlador.signal,
+          timeout: TIEMPO_RECONEXION_MS,
+        });
+        if (!controlador.signal.aborted) marcarSinConexion(false);
+      } catch (error) {
+        if (controlador.signal.aborted) return;
+        if (error?.status === authService.HTTP_UNAUTHORIZED) {
+          await logout(AUTH_ERRORS.SESSION_EXPIRED).catch(() => {});
+        } else {
+          espera = setTimeout(comprobarConexion, INTERVALO_RECONEXION_MS);
+        }
+      }
+    }
+
+    return () => {
+      clearTimeout(espera);
+      controlador.abort();
+    };
+  }, [logout, sinConexion, token]);
 
   const value = useMemo(
     () => ({

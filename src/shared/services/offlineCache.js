@@ -10,6 +10,12 @@ import { marcarSinConexion } from './connectionStatus';
 
 const PREFIJO = '@smartquest/cache/';
 const CLAVE_USUARIO = 'usuario-sesion';
+let sesionActiva = null;
+
+export function establecerCacheSesion(identificador) {
+  sesionActiva = identificador ? { prefijo: `${PREFIJO}sesion/${identificador}/` } : null;
+  marcarSinConexion(false);
+}
 
 // Claves usadas por inglesApi.js. Si se agrega una lectura nueva, se suma aquí.
 export const CACHE_KEYS = {
@@ -28,19 +34,19 @@ export function esErrorDeConexion(error) {
 }
 
 /** Guarda datos en el caché. Si AsyncStorage falla, la app sigue sin caché. */
-export async function guardarEnCache(clave, datos) {
+async function guardarEnCache(sesion, clave, datos) {
   try {
     const registro = JSON.stringify({ guardadoEn: Date.now(), datos });
-    await AsyncStorage.setItem(PREFIJO + clave, registro);
+    await AsyncStorage.setItem(sesion.prefijo + clave, registro);
   } catch {
     // Sin espacio o sin permiso: no es grave, solo no habrá copia offline.
   }
 }
 
 /** @returns {Promise<any|null>} los datos guardados, o null si no hay copia. */
-export async function leerDeCache(clave) {
+async function leerDeCache(sesion, clave) {
   try {
-    const registro = await AsyncStorage.getItem(PREFIJO + clave);
+    const registro = await AsyncStorage.getItem(sesion.prefijo + clave);
     if (!registro) return null;
     return JSON.parse(registro)?.datos ?? null;
   } catch {
@@ -62,17 +68,21 @@ export async function leerDeCache(clave) {
  */
 export async function conCache(clave, peticion, opciones = {}) {
   const { guardar = true, adaptarGuardado = (guardado) => guardado } = opciones;
+  const sesion = sesionActiva;
   try {
     const datos = await peticion();
-    marcarSinConexion(false);
-    if (guardar) {
-      await guardarEnCache(clave, datos);
+    if (sesion && sesion === sesionActiva) {
+      marcarSinConexion(false);
+      if (guardar && datos != null) {
+        await guardarEnCache(sesion, clave, datos);
+      }
     }
     return datos;
   } catch (error) {
-    if (esErrorDeConexion(error)) {
-      const guardado = await leerDeCache(clave);
-      if (guardado !== null) {
+    // La copia se usa solo si no hubo respuesta HTTP y la sesión sigue siendo la misma.
+    if (sesion && sesion === sesionActiva && error?.status == null && esErrorDeConexion(error)) {
+      const guardado = await leerDeCache(sesion, clave);
+      if (guardado !== null && sesion === sesionActiva) {
         marcarSinConexion(true);
         return adaptarGuardado(guardado);
       }
@@ -89,13 +99,14 @@ function datosPublicosDelUsuario(usuario) {
 
 /** Guarda el usuario de la sesión para poder abrir la app sin conexión. */
 export function guardarUsuarioSesion(usuario) {
-  if (!usuario?.rol) return Promise.resolve();
-  return guardarEnCache(CLAVE_USUARIO, datosPublicosDelUsuario(usuario));
+  if (!sesionActiva || !usuario?.rol) return Promise.resolve();
+  return guardarEnCache(sesionActiva, CLAVE_USUARIO, datosPublicosDelUsuario(usuario));
 }
 
-/** @returns {Promise<object|null>} el último usuario guardado, o null. */
-export function leerUsuarioSesion() {
-  return leerDeCache(CLAVE_USUARIO);
+/** @returns {Promise<object|null>} el usuario guardado para esa sesión. */
+export function leerUsuarioSesion(identificador) {
+  if (!identificador) return Promise.resolve(null);
+  return leerDeCache({ prefijo: `${PREFIJO}sesion/${identificador}/` }, CLAVE_USUARIO);
 }
 
 /**
@@ -110,7 +121,6 @@ export async function limpiarCache() {
       await AsyncStorage.multiRemove(nuestras);
     }
   } catch {
-    // Si no se puede borrar, la siguiente respuesta de la API lo sobrescribe.
+    // Una nueva sesión usa su propio prefijo aunque falle el borrado.
   }
-  marcarSinConexion(false);
 }
