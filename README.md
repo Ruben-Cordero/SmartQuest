@@ -21,28 +21,35 @@ Guía principal del proyecto: qué es SmartQuest, cómo levantarlo y cómo traba
 
 SmartQuest es una app móvil para que estudiantes de secundaria practiquen inglés de nivel intermedio.
 
-Los estudiantes avanzan por unidades y lecciones, resuelven cuestionarios, consultan un glosario de vocabulario (palabra, definición, pronunciación, tiempo verbal, audio y ejemplo) y siguen su progreso.
+Los estudiantes avanzan por unidades y lecciones, resuelven cuestionarios, consultan un glosario con pronunciación por voz del dispositivo y siguen su progreso.
 
 Tiene dos roles: **estudiante** y **docente**. El docente cuenta con un panel para ver el avance de sus estudiantes.
+
+### Cambios en 0.2.0 (Sprint 2)
+
+- Cuestionarios oficiales por lección con temporizador, corrección, resultados y progreso registrado en Virtu.
+- Mapa de galaxias con contenido de dos unidades, glosario ampliado y panel docente con avance por curso y detalle por estudiante.
+- **Review Theory** y evaluación local de práctica para la Unidad 1.
+- Pronunciación directa mediante TTS y copias offline del mapa, las lecciones visitadas y el glosario, separadas por sesión.
 
 ## 2. Stack tecnológico y advertencias
 
 | Tecnología | Versión en el proyecto | Por qué |
 |---|---|---|
-| React Native con Expo | Expo SDK 58 (`expo ~58.0.23`), React Native 0.88.1 | Permite probar en el celular con Expo Go, sin instalar Android Studio ni Xcode. |
+| React Native con Expo | Expo SDK 58 (`expo ~58.1.0`), React Native 0.88.1 | Permite probar en el celular con Expo Go, sin instalar Android Studio ni Xcode. |
 | JavaScript | — | Lo exige el ERS; por eso no se usa TypeScript. |
 | npm | — | Un solo gestor de paquetes evita diferencias de versiones. |
 | React Navigation | `@react-navigation/native ^7.5.1`, `@react-navigation/native-stack ^7.21.0` | Es la navegación elegida para el proyecto, en lugar de expo-router. |
 | Bottom Tabs | `@react-navigation/bottom-tabs ^7.22.0` | Barra de navegación inferior de la app autenticada. |
 | Íconos | `@expo/vector-icons ^15.0.2` | Íconos de la barra inferior y de las pantallas (Ionicons). |
 | Fuentes | `expo-font ~58.0.12`, `@expo-google-fonts/space-grotesk` y `@expo-google-fonts/inter` | Space Grotesk (títulos) e Inter (texto). |
-| Splash | `expo-splash-screen ~58.0.14` | Mantiene el splash visible hasta que cargan las fuentes. |
-| Pronunciación | `expo-speech ~58.0.4` y `expo-audio ~58.0.12` | `expo-speech` lee en voz alta las palabras del glosario (texto a voz del teléfono); `expo-audio` configura el audio para que suene aunque el iPhone esté en modo silencio. |
+| Splash | `expo-splash-screen ~58.0.15` | Mantiene el splash visible hasta que cargan las fuentes. |
+| Pronunciación | `expo-speech ~58.0.4` | Lee directamente las palabras con la voz del dispositivo (`en-US`, velocidad `0.85`, tono `1`). |
 | Gráficos | `react-native-svg 15.16.0` | Fondo de estrellas y nebulosas, planetas y caminos del mapa. |
 | Animaciones | `react-native-reanimated 4.7.1` y `react-native-worklets` | Pulso del planeta actual, nave y esqueletos de carga, en el hilo de UI. Expo configura el plugin de babel solo. |
 | axios | `^1.21.0` | Centraliza las llamadas a la API. |
 | AsyncStorage | `@react-native-async-storage/async-storage 2.2.0` | Guarda en el celular datos locales que no son sensibles. |
-| expo-secure-store | `~58.0.2` | Guarda de forma cifrada datos sensibles, como el token de sesión. |
+| expo-secure-store | `~58.0.3` | Guarda de forma cifrada datos sensibles, como el token de sesión. |
 | ESLint + Prettier | `eslint ^9.39.5`, `prettier ^3.9.10` | Detectan errores y mantienen el mismo formato de código. |
 
 > [!WARNING]
@@ -79,13 +86,13 @@ cd SmartQuest
 **2. Cámbiate a la rama de integración:**
 
 ```bash
-git checkout develop
+git checkout main
 ```
 
 **3. Instala las dependencias:**
 
 ```bash
-npm install
+npm ci
 ```
 
 **4. Inicia sesión en Expo en la computadora:**
@@ -99,7 +106,7 @@ Inicia sesión también en la app Expo Go del celular, **con la misma cuenta**. 
 **5. Inicia el servidor de desarrollo:**
 
 ```bash
-npx expo start
+npm start
 ```
 
 Deja esa terminal abierta mientras trabajas. Aparecerá un código QR.
@@ -174,7 +181,7 @@ src/
 │   ├── teacher-dashboard/       # Panel docente (pestaña Dashboard): TeacherNavigator con cursos →
 │   │                            #   estudiantes (avance) → detalle por lección (aciertos y errores)
 │   ├── lessons/                 # Módulo de Inglés: mapa de galaxias, lección, glosario (ver más abajo)
-│   ├── quiz/                    # Cuestionarios (reservado)
+│   ├── quiz/                    # Cuestionarios oficiales y resultados
 │   ├── vocabulary/              # Vocabulario (reservado)
 │   └── progress/                # Progreso del estudiante (reservado)
 └── shared/                      # Código común a varias funcionalidades
@@ -238,7 +245,7 @@ src/features/lessons/
 │   ├── glossary/                  # Liam · TermCard y GlossarySearchBar
 │   ├── review/                    # Liam (T36) · ReviewLessonCard (teoría y ejemplos de una lección)
 │   ├── LessonExample.jsx          # Liam (T12) · ejemplos de la lección (lo usa LessonDetailScreen)
-│   └── PronunciationButton.jsx    # Liam (T20, T37) · MP3 de linkAudio (expo-audio) o voz (expo-speech)
+│   └── PronunciationButton.jsx    # Liam (T20, T37) · síntesis de voz directa (expo-speech)
 ├── hooks/                         # Lógica con estado de React
 │   ├── useCenterOnCurrentPlanet.js  # Rubén · centra el mapa en el planeta actual
 │   ├── useLesson.js               # Estrella · carga la lección (GET /lecciones/:id)
@@ -252,7 +259,7 @@ src/features/lessons/
 │   └── review.js                  # Liam (T36) · palabrasClaveDeUnidad(): términos del glosario en la unidad
 ├── navigation/
 │   ├── EnglishNavigator.jsx       # Rubén · stack mapa de galaxias → detalle del planeta
-│   └── routes.js                  # Rubén · ENGLISH_ROUTES (TOPICS, LESSON_DETAIL, QUIZ, QUIZ_RESULT, UNIT_REVIEW)
+│   └── routes.js                  # Rubén · ENGLISH_ROUTES (TOPICS, LESSON_DETAIL, QUIZ, QUIZ_RESULT, UNIT_REVIEW, UNIT_PRACTICE)
 └── index.js                       # Rubén · exporta EnglishNavigator, ENGLISH_ROUTES, GalaxyMapScreen y GlossaryScreen
 ```
 
@@ -269,18 +276,21 @@ Funciones de `inglesApi.js` (todas usan el cliente central con token, devuelven 
 
 > **Regla:** cada uno edita solo sus archivos. Si necesitas una llamada nueva a la API, pídesela a Marvin para que la agregue en `inglesApi.js`.
 
-### Repaso final (T36)
+### Final Review
 
-El agujero negro de cada galaxia se activa cuando todas sus lecciones están en ESTUDIADO y abre `UnitReviewScreen`. La pantalla es de solo lectura: muestra la teoría y los ejemplos de cada lección y las **palabras clave**, que son los términos del glosario que aparecen escritos en el título, la teoría o los ejemplos de la unidad (también en plural). Para que una palabra nueva del glosario salga en el repaso, debe estar escrita en alguna lección.
+El agujero negro se activa cuando todas las lecciones de la galaxia están en estado `ESTUDIADO`. **Review Theory** muestra la teoría, los ejemplos y las palabras clave del glosario que aparecen en las lecciones.
+
+**Start Final Review** abre una práctica local de 10 preguntas para **Unit 1: Everyday Life and Routines**. Cubre las cuatro lecciones, mezcla las preguntas en cada intento y muestra explicaciones, aciertos y revisión de respuestas. Se aprueba con 80 %. El resultado se mantiene en la sesión de práctica y queda fuera de la nota oficial y del progreso de Virtu. Las unidades sin banco local muestran un aviso de indisponibilidad.
 
 ### Modo sin conexión (T39)
 
-- `src/shared/services/offlineCache.js` guarda con AsyncStorage una copia de las tres **lecturas** de `inglesApi.js`: el contenido (`/contenidos/ingles`), cada lección abierta (`/lecciones/:id`) y el glosario completo. Si la API no responde, se devuelve la copia y aparece el aviso **"Offline · showing saved content"** (`OfflineBanner`, montado en `AppContent`).
-- Las **escrituras** (cuestionario y "Mark as studied") nunca usan caché: sin conexión muestran "Could not reach the server. Check your internet connection.".
-- Sin conexión, la búsqueda del glosario filtra la copia guardada; con conexión la sigue haciendo la API.
-- Al abrir la app sin internet, la sesión se conserva con el último usuario guardado (sin token ni contraseña en el caché). Solo un 401 cierra la sesión.
-- Al cerrar sesión se borra el caché, para que el siguiente usuario no vea los datos del anterior.
-- `pedir()` marca con `sinConexion: true` los errores en los que el servidor no respondió; así se distingue "sin internet" de un error de la API.
+- Inicia sesión con internet y abre el mapa, las lecciones y el glosario completo. La app guarda el mapa con el último progreso recibido, cada lección visitada y la lista completa del glosario. Si Virtu no responde, la app puede mostrar esas copias. Los errores HTTP de autorización se muestran directamente.
+- Las búsquedas del glosario se hacen en la API cuando está disponible. Sin conexión se filtra la lista completa guardada. Los resultados de una búsqueda no reemplazan esa lista.
+- La disponibilidad del TTS sin internet depende de las voces instaladas en el dispositivo.
+- La práctica de Unit 1 funciona sin internet si el mapa guardado permite abrir el repaso de la unidad. **Review Theory** necesita las lecciones guardadas de la unidad. Las lecciones aún no visitadas requieren conexión.
+- El cuestionario oficial, su historial, **Mark as studied**, el panel docente y el primer inicio de sesión requieren internet. Las escrituras no se simulan ni se ponen en cola.
+- Si Virtu no responde o devuelve un fallo temporal al restaurar la sesión, la app puede usar el perfil guardado para ese token. Un `401` al validar el token cierra la sesión automáticamente. El aviso **Offline · showing saved content** desaparece tras una lectura correcta o la siguiente comprobación exitosa de sesión.
+- El caché está separado por sesión. Al cerrar sesión se invalida el acceso a la copia local y se intenta borrarla. Al actualizar desde una versión sin caché separado, vuelve a abrir la app con internet y visita el contenido para guardar una copia nueva.
 
 ### Panel docente (`src/features/teacher-dashboard/`)
 
@@ -339,20 +349,20 @@ src/features/lessons/
 
 | Rama | Para qué sirve |
 |---|---|
-| `main` | Versión estable, la que se presenta. |
-| `develop` | Integración del trabajo de todo el equipo. |
+| `main` | Rama de integración y versión estable. |
+| `feature/s2-quiz` | Rama de trabajo para el cierre del Sprint 2. |
 | `feature/<código-de-tarjeta>` | Trabajo de una tarjeta, por ejemplo `feature/SQ-01`. |
 
 ### Crear tu rama
 
-Crea siempre tu rama desde `develop` actualizado:
+Crea siempre tu rama desde `main` actualizado:
 
 ```bash
-git checkout develop
+git checkout main
 ```
 
 ```bash
-git pull
+git pull --ff-only origin main
 ```
 
 ```bash
@@ -396,7 +406,7 @@ Después, prueba la app en tu celular.
 
 ### Pull Requests
 
-- Todo PR va **siempre hacia `develop`**. Nunca se sube código directo a `main` ni a `develop`.
+- Abre el PR de integración contra **`main`**. Para el cierre del Sprint 2, la rama de origen es `feature/s2-quiz`.
 - El título lleva el código de la tarjeta, por ejemplo `feat(SQ-01): pantalla de lista de unidades`.
 - La descripción explica qué se hizo y cómo probarlo.
 - Lo revisa y aprueba **otro integrante** del equipo antes de integrarlo.
@@ -421,10 +431,10 @@ SQ-01
 
 ### Mantener tu rama actualizada
 
-Trae los cambios de `develop` con frecuencia para evitar conflictos:
+Trae los cambios de `main` con frecuencia para evitar conflictos:
 
 ```bash
-git pull origin develop
+git pull origin main
 ```
 
 Si aparece un conflicto, pide ayuda al equipo y no borres código ajeno.
@@ -446,11 +456,11 @@ Se ejecutan con `npm run <script>`, por ejemplo `npm run lint`. `start` también
 
 El APK se genera con [EAS Build](https://docs.expo.dev/build/introduction/) usando el perfil `preview` de `eas.json` (`buildType: apk`, se instala directo, sin tienda).
 
-**Enlace del APK 0.2.0:** _pendiente: pegar aquí el enlace de EAS al terminar el build._
+El APK 0.2.0 está pendiente de generación.
 
 **Requisitos:** un teléfono Android 12 o superior con internet para el primer inicio de sesión.
 
-1. Abre el enlace en el teléfono (o escanea su código QR desde la computadora) y descarga el archivo `.apk`.
+1. Cuando el build esté disponible, abre en el teléfono el enlace que genere EAS y descarga el archivo `.apk`.
 2. Ábrelo. Si Android lo pide, permite **instalar apps de origen desconocido** para el navegador o el gestor de archivos.
 3. Abre **SmartQuest** e inicia sesión con `alumno1` / `Estudiante123!` o `profesor1` / `Docente123!`. El primer inicio puede tardar hasta 1 minuto mientras el servidor de Render despierta.
 4. Sin conexión se ven el mapa, las lecciones ya abiertas y el glosario guardado; el cuestionario y "Mark as studied" necesitan internet.
@@ -465,7 +475,7 @@ npx eas-cli@latest login
 npx eas-cli@latest build -p android --profile preview
 ```
 
-La primera vez, `eas-cli` pide vincular el proyecto y agrega `extra.eas.projectId` y `owner` en `app.json`: súbelos al repositorio. El paquete de Android es `com.smartquest.app` y no debe cambiar entre versiones.
+Si EAS pide vincular el proyecto, selecciona el proyecto de Expo del equipo con una cuenta autorizada. El paquete de Android configurado es `com.smartquest.app`.
 
 ## 10. Equipo
 

@@ -1,6 +1,6 @@
 // Sesión del usuario: login, usuario actual y logout contra la API central
-// (o contra el mock si USE_MOCK = true). Solo se guarda el token, cifrado con
-// expo-secure-store; la contraseña nunca se almacena.
+// (o contra el mock si USE_MOCK = true). SecureStore vincula el token con
+// el identificador de su caché local. La contraseña nunca se almacena.
 import * as SecureStore from 'expo-secure-store';
 
 import { USE_MOCK } from '../../../config/apiConfig';
@@ -9,7 +9,9 @@ import apiClient, {
   getErrorMessage,
   setAuthToken,
 } from '../../../shared/services/apiClient';
+import { marcarSinConexion } from '../../../shared/services/connectionStatus';
 import {
+  establecerCacheSesion,
   guardarUsuarioSesion,
   leerUsuarioSesion,
   limpiarCache,
@@ -18,7 +20,7 @@ import { AUTH_ERRORS } from './authErrors';
 import { mockGetMe, mockLogin } from './authService.mock';
 
 const TOKEN_KEY = 'smartquest_token';
-const HTTP_UNAUTHORIZED = 401;
+export const HTTP_UNAUTHORIZED = 401;
 
 async function loginEnApi(username, password) {
   try {
@@ -32,9 +34,10 @@ async function loginEnApi(username, password) {
   }
 }
 
-async function getMeEnApi(token) {
+async function getMeEnApi(token, opciones) {
   try {
     const response = await apiClient.get('/auth/me', {
+      ...opciones,
       headers: { Authorization: `Bearer ${token}` },
     });
     const data = response.data?.data;
@@ -50,8 +53,25 @@ async function getMeEnApi(token) {
   }
 }
 
-export async function getStoredToken() {
-  return SecureStore.getItemAsync(TOKEN_KEY);
+async function leerSesion() {
+  const guardado = await SecureStore.getItemAsync(TOKEN_KEY);
+  if (!guardado) return null;
+  // La versión anterior guardaba el token sin identificar su caché.
+  return guardado.startsWith('{') ? JSON.parse(guardado) : { token: guardado };
+}
+
+async function crearSesion(token) {
+  // Identificador opaco para separar copias locales, sin exponer el token en AsyncStorage.
+  const cacheId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const sesion = { token, cacheId };
+  await SecureStore.setItemAsync(TOKEN_KEY, JSON.stringify(sesion));
+  await limpiarCache();
+  return sesion;
+}
+
+function activarSesion({ token, cacheId }) {
+  setAuthToken(token);
+  establecerCacheSesion(cacheId);
 }
 
 /**
@@ -63,12 +83,11 @@ export async function login(username, password) {
     ? await mockLogin(username, password)
     : await loginEnApi(username, password);
 
-  if (!data?.token || !data?.usuario) {
+  if (!data?.token || !data?.usuario?.rol) {
     throw new Error(AUTH_ERRORS.INCOMPLETE_DATA);
   }
 
-  await SecureStore.setItemAsync(TOKEN_KEY, data.token);
-  setAuthToken(data.token);
+  activarSesion(await crearSesion(data.token));
   await guardarUsuarioSesion(data.usuario);
   return data;
 }
@@ -77,40 +96,50 @@ export async function login(username, password) {
  * Devuelve el usuario de la sesión guardada.
  * @returns {Promise<object>} usuario
  */
-export async function getMe() {
-  const token = await getStoredToken();
-  if (!token) {
-    throw new Error(AUTH_ERRORS.NO_SESSION);
-  }
-
-  const usuario = USE_MOCK ? await mockGetMe(token) : await getMeEnApi(token);
+export async function getMe(token, opciones) {
+  const usuario = USE_MOCK ? await mockGetMe(token) : await getMeEnApi(token, opciones);
   if (!usuario?.rol) {
     throw new Error(AUTH_ERRORS.INCOMPLETE_DATA);
   }
 
-  setAuthToken(token);
-  await guardarUsuarioSesion(usuario);
   return usuario;
 }
 
-/**
- * T39: abre la sesión guardada SIN consultar la API (se usa solo cuando no hay
- * conexión). Devuelve el último usuario guardado, o null si no hay token o usuario.
- * @returns {Promise<object|null>} usuario
- */
-export async function restaurarSinConexion() {
-  const token = await getStoredToken();
-  const usuario = token ? await leerUsuarioSesion() : null;
-  if (!usuario?.rol) {
-    return null;
+export async function restaurarSesion() {
+  const sesion = await leerSesion();
+  if (!sesion?.token) return null;
+
+  let usuario;
+  try {
+    usuario = await getMe(sesion.token);
+  } catch (error) {
+    if (error?.status === HTTP_UNAUTHORIZED) {
+      await logout();
+      return null;
+    }
+    const temporal =
+      error?.sinConexion || error?.status === 408 || error?.status === 429 || error?.status >= 500;
+    if (!temporal) throw error;
+
+    usuario = await leerUsuarioSesion(sesion.cacheId);
+    if (!usuario?.rol) throw error;
+    activarSesion(sesion);
+    marcarSinConexion(true);
+    return { token: sesion.token, usuario };
   }
-  setAuthToken(token);
-  return usuario;
+
+  activarSesion(sesion.cacheId ? sesion : await crearSesion(sesion.token));
+  await guardarUsuarioSesion(usuario);
+  return { token: sesion.token, usuario };
 }
 
 /** Cierra la sesión: borra el token guardado y el caché offline del usuario. */
 export async function logout() {
   setAuthToken(null);
-  await SecureStore.deleteItemAsync(TOKEN_KEY);
-  await limpiarCache();
+  establecerCacheSesion(null);
+  try {
+    await SecureStore.deleteItemAsync(TOKEN_KEY);
+  } finally {
+    await limpiarCache();
+  }
 }
