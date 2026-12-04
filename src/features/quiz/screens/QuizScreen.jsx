@@ -1,74 +1,24 @@
-import { useIsFocused, usePreventRemove } from '@react-navigation/native';
-import { useEffect, useRef, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { colors, fonts, spacing, typography } from '../../../config/theme';
 import ErrorState from '../../../shared/components/ErrorState';
 import LoadingState from '../../../shared/components/LoadingState';
 import { ProgressBar, SpaceBackground, SpaceButton } from '../../../shared/components/space';
 import { screenContent } from '../../../shared/styles/layout';
-import { ENGLISH_ROUTES } from '../../lessons/navigation/routes';
 import QuestionCard from '../components/QuestionCard';
 import QuizTimer from '../components/QuizTimer';
 import { useQuiz } from '../hooks/useQuiz';
+import { useQuizNavigation } from '../hooks/useQuizNavigation';
 import { useQuizTimer } from '../hooks/useQuizTimer';
 
 const EDGES = ['left', 'right', 'bottom'];
 
 function QuizContent({ navigation, cuestionarioId, leccionId }) {
   const quiz = useQuiz(navigation, cuestionarioId);
-  const {
-    abandon,
-    attempt,
-    deadline,
-    error,
-    expired,
-    index,
-    pending,
-    feedback,
-    result,
-    selectedId,
-  } = quiz;
-  const isFocused = useIsFocused();
-  const openedResult = useRef(false);
-  const [exitAction, setExitAction] = useState(null);
+  const { attempt, deadline, error, expired, index, pending, feedback, result, selectedId } = quiz;
   const remaining = useQuizTimer(deadline, !expired && !result, quiz.expire);
-
-  usePreventRemove(!result && Boolean(attempt || pending === 'start'), ({ data }) => {
-    setExitAction((current) => current ?? data.action);
-  });
-
-  useEffect(() => {
-    if (!exitAction) return;
-    Alert.alert(
-      'Leave quiz?',
-      'Your current attempt will end on this device.',
-      [
-        { text: 'Stay', style: 'cancel', onPress: () => setExitAction(null) },
-        {
-          text: 'Leave',
-          style: 'destructive',
-          onPress: () => {
-            abandon();
-            navigation.dispatch(exitAction);
-          },
-        },
-      ],
-      { cancelable: false },
-    );
-  }, [abandon, exitAction, navigation]);
-
-  useEffect(() => {
-    if (!result || !isFocused || exitAction || openedResult.current) return;
-    openedResult.current = true;
-    navigation.replace(ENGLISH_ROUTES.QUIZ_RESULT, {
-      resultado: result,
-      preguntas: attempt.preguntas,
-      intentoId: attempt.intentoId,
-      cuestionarioId,
-      leccionId,
-    });
-  }, [attempt, cuestionarioId, exitAction, isFocused, leccionId, navigation, result]);
+  // Confirmación al salir y paso a la pantalla de resultados (hooks/useQuizNavigation.js).
+  useQuizNavigation(navigation, quiz, { cuestionarioId, leccionId });
 
   if (!attempt && !error) return <LoadingState message="Loading quiz..." />;
 

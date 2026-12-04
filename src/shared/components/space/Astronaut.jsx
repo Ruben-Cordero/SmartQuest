@@ -8,7 +8,6 @@ import Animated, {
   cancelAnimation,
   Easing,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
@@ -25,6 +24,7 @@ import Svg, {
 } from 'react-native-svg';
 
 import { colors } from '../../../config/theme';
+import { useAnimationsActive } from '../../hooks/useAnimationsActive';
 
 // Lienzo del dibujo (con margen para la antena y el brazo en movimiento).
 const VIEW_BOX = '-10 -10 220 240';
@@ -208,12 +208,13 @@ function Body({ id }) {
  */
 export default function Astronaut({ size = 140, style }) {
   const id = `astro${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const reduceMotion = useReducedMotion();
+  // Quieto si el usuario reduce el movimiento o si la animación no se ve.
+  const quieto = !useAnimationsActive();
   const flotar = useSharedValue(0);
   const saludo = useSharedValue(0);
 
   useEffect(() => {
-    if (reduceMotion) {
+    if (quieto) {
       cancelAnimation(flotar);
       cancelAnimation(saludo);
       flotar.set(0);
@@ -231,7 +232,7 @@ export default function Astronaut({ size = 140, style }) {
       cancelAnimation(flotar);
       cancelAnimation(saludo);
     };
-  }, [reduceMotion, flotar, saludo]);
+  }, [quieto, flotar, saludo]);
 
   // Flota hacia arriba y abajo con una leve inclinación, como en gravedad cero.
   const estiloFlotar = useAnimatedStyle(() => {

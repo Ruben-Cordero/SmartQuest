@@ -185,14 +185,18 @@ src/
 │   ├── vocabulary/              # Vocabulario (reservado)
 │   └── progress/                # Progreso del estudiante (reservado)
 └── shared/                      # Código común a varias funcionalidades
+    ├── cache/
+    │   └── queryCache.js        # Caché única de datos de la API: memoria + teléfono, por sesión
     ├── components/
     │   ├── ErrorState.jsx       # Mensaje de error + botón "Retry"
+    │   ├── UpdatedAgo.jsx       # "Updating…" / "Updated 5 min ago" sobre datos guardados
     │   ├── LoadingState.jsx     # Indicador de carga con mensaje (dentro de una pantalla)
     │   ├── LoadingView.jsx      # Pantalla de carga completa
     │   └── space/               # Tema espacial: SpaceBackground, Planet, Astronaut, SpaceCard, LightCard,
     │                            # SpaceButton, ScreenTitle, MessageBubble, ProgressBar y Avatar (index.js)
     ├── hooks/
-    │   └── useAsyncResource.js  # Carga de datos con estados loading / success / error y retry()
+    │   ├── useAsyncResource.js  # Carga de datos con estados loading / success / error y retry()
+    │   └── useCachedResource.js # Igual, pero muestra la copia guardada y actualiza en segundo plano
     ├── services/
     │   ├── apiClient.js         # Cliente axios central: token, pedir() y errores con su código HTTP
     │   └── apiMessages.js       # Traduce al inglés los mensajes de la API (vienen en español)
@@ -202,10 +206,13 @@ src/
 
 ### Reglas de arquitectura
 
-- **Por funcionalidad:** cada pantalla vive en `src/features/<funcionalidad>/` junto a sus componentes y servicios. Desde fuera se importa solo lo que expone su `index.js` (por ejemplo, `import { useAuth } from '../features/auth'`).
+- **Por funcionalidad:** cada pantalla vive en `src/features/<funcionalidad>/` junto a sus componentes y servicios. Desde fuera solo se importan dos entradas públicas:
+  - `index.js`: todo lo público, incluidas pantallas y navegadores (por ejemplo, `import { useAuth } from '../features/auth'`).
+  - `api.js` (si existe): lo público **sin pantallas** (rutas, servicios, claves de caché). Se usa cuando cargar las pantallas formaría un ciclo. Por ejemplo, el quiz usa `lessons/api` porque sus pantallas viven dentro del navegador de Inglés.
+- **La regla se revisa sola:** `npm run lint` falla (`import/no-restricted-paths`) si un archivo importa el interior de otra funcionalidad, o si `shared/` o `config/` importan una funcionalidad. Las zonas se generan desde las carpetas de `src/features` (ver `eslint.config.js`).
 - **Capas:** las pantallas no llaman a `axios` ni a `fetch`; usan los servicios de su funcionalidad (`inglesApi.js`, `authService.js`), que usan `apiClient.js`. La lógica pura (cálculos, adaptar datos de la API) va en `services/` sin React, para poder probarla.
-- **Pantallas delgadas:** una pantalla solo arma componentes. La lógica con estado va en `hooks/` y la API o los cálculos en `services/`. Los componentes de una pantalla se agrupan en una subcarpeta de `components/` (por ejemplo `components/lesson/`).
-- **Sin duplicar:** para cargar datos usa `useAsyncResource`; para carga y error, `LoadingState` y `ErrorState`; para el contenedor de pantalla, `screenContent`; para la UI, los componentes de `shared/components/space`.
+- **Pantallas delgadas:** una pantalla solo arma componentes. La lógica con estado va en `hooks/` y la API o los cálculos en `services/`. Los componentes de una pantalla se agrupan en una subcarpeta de `components/` (por ejemplo `components/lesson/`). Ejemplos: `useUnitPractice` (estado de la práctica de unidad) y `useQuizNavigation` (confirmación al salir del quiz y paso a resultados).
+- **Sin duplicar:** para cargar datos usa `useCachedResource` si los datos se pueden mostrar guardados, o `useAsyncResource` si siempre deben ser nuevos (por ejemplo, un intento de cuestionario) (ver "Rendimiento y caché"); para carga y error, `LoadingState` y `ErrorState`; para el contenedor de pantalla, `screenContent`; para la UI, los componentes de `shared/components/space`.
 - **Sin valores sueltos:** colores, tamaños y espacios salen siempre de `src/config/theme.js` (los dibujos SVG pueden tener su propia paleta).
 - **`shared/`** solo contiene lo que usan dos o más funcionalidades.
 
@@ -289,7 +296,7 @@ El agujero negro se activa cuando todas las lecciones de la galaxia están en es
 - La disponibilidad del TTS sin internet depende de las voces instaladas en el dispositivo.
 - La práctica de Unit 1 funciona sin internet si el mapa guardado permite abrir el repaso de la unidad. **Review Theory** necesita las lecciones guardadas de la unidad. Las lecciones aún no visitadas requieren conexión.
 - El cuestionario oficial, su historial, **Mark as studied**, el panel docente y el primer inicio de sesión requieren internet. Las escrituras no se simulan ni se ponen en cola.
-- Si Virtu no responde o devuelve un fallo temporal al restaurar la sesión, la app puede usar el perfil guardado para ese token. Un `401` al validar el token cierra la sesión automáticamente. El aviso **Offline · showing saved content** desaparece tras una lectura correcta o la siguiente comprobación exitosa de sesión.
+- Al abrir la app con una sesión guardada se entra al instante con el perfil guardado para ese token, y la sesión se confirma en segundo plano. Si Virtu no responde o devuelve un fallo temporal, se mantiene el perfil guardado. Un `401` al validar el token cierra la sesión automáticamente. El aviso **Offline · showing saved content** desaparece tras una lectura correcta o la siguiente comprobación exitosa de sesión.
 - El caché está separado por sesión. Al cerrar sesión se invalida el acceso a la copia local y se intenta borrarla. Al actualizar desde una versión sin caché separado, vuelve a abrir la app con internet y visita el contenido para guardar una copia nueva.
 
 ### Panel docente (`src/features/teacher-dashboard/`)
@@ -315,6 +322,30 @@ teacher-dashboard/
 - `useAuth()` expone `usuario`, `token`, `rol`, `estaAutenticado`, `cargando`, `login(username, password)` y `logout()`.
 - El token se guarda cifrado con `expo-secure-store`. La contraseña nunca se guarda.
 - Si el usuario tiene un rol que no es `ESTUDIANTE` ni `DOCENTE`, se cierra la sesión y el login muestra "Unrecognized role".
+- **Sesión al instante:** `restaurarSesion()` entra con el usuario guardado sin esperar al servidor y devuelve `verificar: true`. `AuthContext` llama `verificarSesion()` en segundo plano: actualiza el usuario, cierra la sesión solo con un `401` y, si el servidor no responde, mantiene la sesión. Las sesiones sin usuario guardado (de versiones anteriores) esperan a `GET /auth/me` una única vez.
+
+### Rendimiento y caché
+
+La API tarda 1–2 s por pedido (hasta ~60 s si el servidor estaba dormido), así que la app no espera al servidor para mostrar lo que ya tiene:
+
+- **Despertar el servidor:** `App.jsx` llama `wakeUpServer()` (pide `/health` sin esperar) apenas arranca la app.
+- **Caché única** (`src/shared/cache/queryCache.js`): guarda en memoria y en el teléfono lo último de cada consulta, separado por sesión, y lo borra al cerrar sesión. Si dos pantallas piden lo mismo a la vez, se hace un solo pedido. Nunca guarda contraseñas ni tokens. `offlineCache.js` (T39) usa esta misma caché: `conCache()` y `CACHE_KEYS` funcionan igual que antes y las copias ya guardadas siguen sirviendo.
+- **`useCachedResource(key, load, { maxAge })`:** muestra al instante la copia guardada y, si tiene más de `maxAge` ms (30 s por defecto), la actualiza en segundo plano. El estado de carga solo aparece cuando no hay copia. `refreshIfStale()` sirve para volver a una pantalla; `refresh()`, para deslizar y recargar.
+- **Claves e invalidación:** las claves del módulo de Inglés están en `lessons/services/queryKeys.js` (`LESSON_QUERY`). Al marcar una lección como estudiada o terminar un cuestionario, `inglesApi.js` marca como viejos el contenido y las lecciones (`PROGRESS_QUERY_PREFIXES`), y se vuelven a pedir al mostrarse.
+- **Pantallas del estudiante:**
+  - El **mapa** aparece al instante con la copia guardada. Al volver, se actualiza solo si la copia tiene más de 30 s o fue invalidada.
+  - La **lección** pide la lección y el historial del cuestionario a la vez (el mapa pasa el `cuestionarioId`) y se guarda (`LESSON_QUERY.vistaLeccion`).
+  - El **repaso de unidad** usa el contenido y las lecciones ya guardados (`lessonQueries.js`) y guarda el repaso armado.
+  - El **glosario** muestra la lista completa guardada mientras la actualiza.
+- **Precarga** (`lessons/services/prefetch.js` y `teacherQueries.js`): al entrar, `AppNavigator` trae en segundo plano el mapa y el glosario (estudiante) o la base de cada curso (docente). Al completar una galaxia se precargan sus lecciones para el repaso final.
+- **Dashboard docente por etapas:**
+  - La lista y los indicadores básicos aparecen primero.
+  - Las gráficas aparecen cuando llega la actividad (8 pedidos a la vez, con barra de avance), o al instante si hay copia.
+  - El detalle de un estudiante reutiliza lo que ya trajo el dashboard.
+  - `UpdatedAgo` muestra de cuándo son los datos.
+- **Animaciones que no se ven, quietas:** las animaciones en bucle (planeta actual, nave, astronauta y esqueletos) usan `useAnimationsActive()` (`shared/hooks/`). Se detienen si la pantalla no está enfocada (las pestañas y las pantallas de abajo en la pila siguen montadas), si la app está en segundo plano o si el usuario activó "reducir movimiento". En `Planet`, solo el planeta actual escucha el foco (componente `Latido`), así los demás planetas SVG no se vuelven a dibujar.
+- **Listas:** la lista de estudiantes del dashboard usa `FlatList`, con las gráficas como encabezado, así en cursos grandes solo se dibujan las filas visibles. Las filas y tarjetas que se repiten (`StudentRow`, `CourseCard`, `TermCard`, `ReviewLessonCard`) y las gráficas del curso usan `memo`.
+- **Regla:** no envuelvas una función de `inglesApi.js` en `fetchQuery` con su misma clave, porque `conCache` ya usa `fetchQuery` y la app se quedaría esperando para siempre. Para "copia reciente o pedir", usa las funciones de `lessonQueries.js`.
 
 Cada funcionalidad tiene la misma organización:
 
@@ -392,7 +423,7 @@ docs(SQ-03): agregar guía de instalación al README
 
 ### Antes de subir tus cambios
 
-Estos dos comandos deben terminar sin errores:
+Estos tres comandos deben terminar sin errores:
 
 ```bash
 npm run format
@@ -400,6 +431,10 @@ npm run format
 
 ```bash
 npm run lint
+```
+
+```bash
+npm test
 ```
 
 Después, prueba la app en tu celular.
@@ -451,6 +486,15 @@ Se ejecutan con `npm run <script>`, por ejemplo `npm run lint`. `start` también
 | `web` | `expo start --web` | Abre la versión web. SmartQuest es una app móvil y este modo no está configurado. |
 | `lint` | `eslint .` | Revisa el código y el formato, sin modificar archivos. |
 | `format` | `prettier --write .` | Da formato al código. Modifica los archivos. Los `README.md` están excluidos. |
+| `test` | `jest` | Corre las pruebas automáticas (`src/**/__tests__/*.test.js`). Se usa como `npm test`. |
+
+### Pruebas automáticas
+
+- Usan `jest-expo` (dependencia de desarrollo; después de actualizar tu rama ejecuta `npm install`).
+- Se escriben junto al código, en una carpeta `__tests__` (por ejemplo `src/features/lessons/services/__tests__/lessons.test.js`).
+- Prueban la lógica pura y la caché: `queryCache` y `offlineCache`, `lessonQueries`, `normalizeUnits` y `buildGalaxies`, `practiceBank`, `review`, `courseStats` y `apiMessages`.
+- Para AsyncStorage usa su simulador: `jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'))`.
+- Si agregas lógica nueva en `services/`, agrega su prueba.
 
 ## 9. Instalar el APK de prueba (T40)
 

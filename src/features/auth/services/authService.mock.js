@@ -69,7 +69,10 @@ export async function mockGetMe(token) {
   await esperar(MOCK_DELAY_MS);
   const sesion = MOCK_SESSIONS.find((s) => s.data.token === token);
   if (!sesion) {
-    throw new Error(AUTH_ERRORS.SESSION_EXPIRED);
+    // Igual que la API: token inválido → 401, así se cierra la sesión.
+    const error = new Error(AUTH_ERRORS.SESSION_EXPIRED);
+    error.status = 401;
+    throw error;
   }
   return copiar(sesion.data.usuario);
 }

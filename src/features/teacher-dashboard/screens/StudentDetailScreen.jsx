@@ -11,6 +11,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts, layout, spacing, typography } from '../../../config/theme';
 import { ChartCard, HourColumnChart, KpiGrid } from '../../../shared/components/charts';
 import ErrorState from '../../../shared/components/ErrorState';
+import UpdatedAgo from '../../../shared/components/UpdatedAgo';
 import {
   MessageBubble,
   ScreenTitle,
@@ -125,7 +126,7 @@ function Activity({ data, estudianteId }) {
               key={leccion.id}
               lesson={leccion}
               done={hecha.get(leccion.id)}
-              detail={details.get(leccion.id)}
+              detail={details[leccion.id]}
               estudianteId={estudianteId}
               expanded={abierta === leccion.id}
               onToggle={() => setAbierta((a) => (a === leccion.id ? null : leccion.id))}
@@ -142,7 +143,8 @@ function Activity({ data, estudianteId }) {
 
 export default function StudentDetailScreen({ route }) {
   const { estudianteId, nombreCompleto } = route?.params ?? {};
-  const { data, status, error, errorStatus, retry } = useStudentActivity(estudianteId);
+  const { data, status, error, errorStatus, retry, updatedAt, refreshing } =
+    useStudentActivity(estudianteId);
 
   function renderContent() {
     if (status === ASYNC_STATUS.LOADING) {
@@ -155,7 +157,12 @@ export default function StudentDetailScreen({ route }) {
         <ErrorState message={error} onRetry={retry} />
       );
     }
-    return <Activity data={data} estudianteId={estudianteId} />;
+    return (
+      <>
+        <UpdatedAgo updatedAt={updatedAt} updating={refreshing} />
+        <Activity data={data} estudianteId={estudianteId} />
+      </>
+    );
   }
 
   return (

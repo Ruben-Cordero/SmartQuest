@@ -6,22 +6,23 @@ import Animated, {
   cancelAnimation,
   Easing,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
 
 import { colors, layout, radius, spacing } from '../../../config/theme';
+import { useAnimationsActive } from '../../../shared/hooks/useAnimationsActive';
 
 const ROW_HEIGHT = 112;
 
 export default function StudentListSkeleton({ rows = 4, label = 'Loading students' }) {
-  const reduceMotion = useReducedMotion();
+  // Quieto si el usuario reduce el movimiento o si la animación no se ve.
+  const quieto = !useAnimationsActive();
   const opacidad = useSharedValue(0.55);
 
   useEffect(() => {
-    if (reduceMotion) {
+    if (quieto) {
       cancelAnimation(opacidad);
       opacidad.set(0.55);
       return undefined;
@@ -30,7 +31,7 @@ export default function StudentListSkeleton({ rows = 4, label = 'Loading student
       withRepeat(withTiming(0.25, { duration: 900, easing: Easing.inOut(Easing.sin) }), -1, true),
     );
     return () => cancelAnimation(opacidad);
-  }, [reduceMotion, opacidad]);
+  }, [quieto, opacidad]);
 
   const estilo = useAnimatedStyle(() => ({ opacity: opacidad.get() }));
 

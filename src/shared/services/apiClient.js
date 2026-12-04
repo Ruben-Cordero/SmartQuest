@@ -59,4 +59,12 @@ export async function pedir(peticion, fallback) {
   }
 }
 
+/**
+ * Pide /health sin esperar la respuesta. El servidor gratuito se duerme cuando no se usa
+ * y tarda hasta un minuto en despertar: así despierta mientras la app ya se muestra.
+ */
+export function wakeUpServer() {
+  apiClient.get('/health').catch(() => {});
+}
+
 export default apiClient;

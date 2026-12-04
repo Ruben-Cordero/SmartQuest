@@ -5,22 +5,23 @@ import Animated, {
   cancelAnimation,
   Easing,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
 
 import { colors } from '../../../../config/theme';
+import { useAnimationsActive } from '../../../../shared/hooks/useAnimationsActive';
 
 const SHIP_SIZE = 34;
 
 export default function SpaceShip({ x, y, style }) {
-  const reduceMotion = useReducedMotion();
+  // Quieto si el usuario reduce el movimiento o si la animación no se ve.
+  const quieto = !useAnimationsActive();
   const vaiven = useSharedValue(0);
 
   useEffect(() => {
-    if (reduceMotion) {
+    if (quieto) {
       cancelAnimation(vaiven);
       vaiven.set(0);
       return undefined;
@@ -29,7 +30,7 @@ export default function SpaceShip({ x, y, style }) {
       withRepeat(withTiming(-6, { duration: 1100, easing: Easing.inOut(Easing.sin) }), -1, true),
     );
     return () => cancelAnimation(vaiven);
-  }, [reduceMotion, vaiven]);
+  }, [quieto, vaiven]);
 
   const estilo = useAnimatedStyle(() => ({ transform: [{ translateY: vaiven.get() }] }));
 

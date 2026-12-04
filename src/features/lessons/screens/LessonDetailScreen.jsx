@@ -33,7 +33,8 @@ function LessonError({ message, onBack }) {
 
 export default function LessonDetailScreen({ route, navigation }) {
   const lessonId = route?.params?.lessonId;
-  const { leccion, quizPassed, status, error } = useLesson(lessonId);
+  // cuestionarioId llega desde el mapa: permite pedir el historial en paralelo.
+  const { leccion, quizPassed, status, error } = useLesson(lessonId, route?.params?.cuestionarioId);
   const progreso = useMarkAsStudied(lessonId, leccion?.estadoEstudiante);
 
   function renderContent() {

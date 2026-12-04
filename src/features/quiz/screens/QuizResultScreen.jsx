@@ -9,7 +9,7 @@ import {
   SpaceCard,
 } from '../../../shared/components/space';
 import { screenContent } from '../../../shared/styles/layout';
-import { ENGLISH_ROUTES } from '../../lessons/navigation/routes';
+import { ENGLISH_ROUTES } from '../../lessons/api';
 import FeedbackItem from '../components/FeedbackItem';
 
 const EDGES = ['left', 'right', 'bottom'];

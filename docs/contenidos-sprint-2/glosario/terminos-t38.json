@@ -70,13 +70,13 @@
     {
       "leccion": "Unidad 1 · Past Simple Regular Verbs",
       "cuerpo": {
-          "palabra": "Visited",
-          "definicion": "Past simple of visit: went to see a person or a place.",
-          "pronunciacion": "/ˈvɪzɪtɪd/",
-          "tiempoVerbal": "Verb (Regular)",
-          "ejemplo": "Yesterday I visited my grandmother.",
-          "linkAudio": ""
-        }
+        "palabra": "Visited",
+        "definicion": "Past simple of visit: went to see a person or a place.",
+        "pronunciacion": "/ˈvɪzɪtɪd/",
+        "tiempoVerbal": "Verb (Regular)",
+        "ejemplo": "Yesterday I visited my grandmother.",
+        "linkAudio": ""
+      }
     },
     {
       "leccion": "Unidad 1 · Past Simple Regular Verbs",
@@ -212,4 +212,3 @@
     }
   ]
 }
-
