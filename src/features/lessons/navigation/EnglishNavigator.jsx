@@ -4,8 +4,7 @@ import { defaultScreenOptions } from '../../../navigation/screenOptions';
 import { QuizResultScreen, QuizScreen } from '../../quiz';
 import GalaxyMapScreen from '../screens/GalaxyMapScreen';
 import LessonDetailScreen from '../screens/LessonDetailScreen';
-// Cambiar por '../screens/UnitReviewScreen' cuando Liam suba T36.
-import UnitReviewScreen from './placeholders/UnitReviewPlaceholder';
+import UnitReviewScreen from '../screens/UnitReviewScreen';
 import { ENGLISH_ROUTES } from './routes';
 
 const Stack = createNativeStackNavigator();

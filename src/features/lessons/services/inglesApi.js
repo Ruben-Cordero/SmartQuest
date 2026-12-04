@@ -1,19 +1,27 @@
 import { APP_SLUG } from '../../../config/apiConfig';
 import apiClient, { pedir } from '../../../shared/services/apiClient';
+import { CACHE_KEYS, conCache } from '../../../shared/services/offlineCache';
+
+// Las tres LECTURAS (contenido, lección y glosario) pasan por conCache (T39): si no
+// hay conexión, devuelven la última respuesta guardada. Las ESCRITURAS no usan caché.
 
 /** GET /contenidos/{APP_SLUG}: la materia con su árbol de unidades y lecciones. */
 export function getContenidoIngles() {
-  return pedir(
-    () => apiClient.get(`/contenidos/${APP_SLUG}`),
-    'Could not load the lessons. Please try again.',
+  return conCache(CACHE_KEYS.CONTENIDO, () =>
+    pedir(
+      () => apiClient.get(`/contenidos/${APP_SLUG}`),
+      'Could not load the lessons. Please try again.',
+    ),
   );
 }
 
 /** GET /lecciones/:id: contenido y teoría de una lección. */
 export function getLeccion(id) {
-  return pedir(
-    () => apiClient.get(`/lecciones/${encodeURIComponent(id)}`),
-    'Could not load the lesson. Please try again.',
+  return conCache(CACHE_KEYS.leccion(id), () =>
+    pedir(
+      () => apiClient.get(`/lecciones/${encodeURIComponent(id)}`),
+      'Could not load the lesson. Please try again.',
+    ),
   );
 }
 
@@ -57,14 +65,37 @@ export function getHistorialCuestionario(cuestionarioId) {
   );
 }
 
+// Sin conexión, la búsqueda se hace sobre el glosario guardado (solo como respaldo:
+// con conexión la búsqueda la sigue haciendo la API).
+function filtrarGlosarioGuardado(terminos, texto) {
+  const lista = Array.isArray(terminos) ? terminos : [];
+  if (!texto) return lista;
+  const buscado = texto.toLowerCase();
+  return lista.filter((termino) =>
+    [termino?.palabra, termino?.definicion, termino?.ejemplo].some(
+      (campo) => typeof campo === 'string' && campo.toLowerCase().includes(buscado),
+    ),
+  );
+}
+
 /**
  * GET /glosarios/{APP_SLUG}: lista el glosario o busca en él.
- * El parámetro ?q= solo se envía si q tiene texto.
+ * El parámetro ?q= solo se envía si q tiene texto. Solo se guarda en caché el
+ * glosario completo (sin texto); una búsqueda sin conexión filtra esa copia.
  */
 export function buscarGlosario(q) {
   const texto = typeof q === 'string' ? q.trim() : '';
-  return pedir(
-    () => apiClient.get(`/glosarios/${APP_SLUG}`, { params: texto ? { q: texto } : undefined }),
-    'Could not load the glossary. Please try again.',
-  );
+  const peticion = () =>
+    pedir(
+      () => apiClient.get(`/glosarios/${APP_SLUG}`, { params: texto ? { q: texto } : undefined }),
+      'Could not load the glossary. Please try again.',
+    );
+
+  if (!texto) {
+    return conCache(CACHE_KEYS.GLOSARIO, peticion);
+  }
+  return conCache(CACHE_KEYS.GLOSARIO, peticion, {
+    guardar: false,
+    adaptarGuardado: (guardado) => filtrarGlosarioGuardado(guardado, texto),
+  });
 }

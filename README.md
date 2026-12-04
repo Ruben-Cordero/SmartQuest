@@ -14,7 +14,8 @@ Guía principal del proyecto: qué es SmartQuest, cómo levantarlo y cómo traba
 6. [Estructura del proyecto](#6-estructura-del-proyecto)
 7. [Flujo de trabajo con Git](#7-flujo-de-trabajo-con-git)
 8. [Scripts disponibles](#8-scripts-disponibles)
-9. [Equipo](#9-equipo)
+9. [Instalar el APK de prueba](#9-instalar-el-apk-de-prueba-t40)
+10. [Equipo](#10-equipo)
 
 ## 1. Sobre SmartQuest
 
@@ -228,27 +229,30 @@ src/features/lessons/
 ├── screens/                       # Pantallas: solo arman piezas (sin lógica de datos)
 │   ├── GalaxyMapScreen.jsx        # Rubén (T06–T08, T16) · mapa de galaxias y planetas
 │   ├── LessonDetailScreen.jsx     # Estrella (T09–T11) · detalle de la lección (route.params.lessonId)
-│   └── GlossaryScreen.jsx         # Liam (T14, T15, T20) · glosario (pestaña Glossary)
+│   ├── GlossaryScreen.jsx         # Liam (T14, T15, T20) · glosario (pestaña Glossary)
+│   └── UnitReviewScreen.jsx       # Liam (T36) · repaso final de la galaxia (route.params.unidadId)
 ├── components/
 │   ├── galaxy/                    # Rubén · GalaxyHeader, GalaxySection, GalaxyCard, PlanetPath,
 │   │                              #   SpaceShip, BlackHole y MapSkeleton
 │   ├── lesson/                    # Estrella · LessonHeader, LessonSectionCard (teoría) y LessonAction
 │   ├── glossary/                  # Liam · TermCard y GlossarySearchBar
+│   ├── review/                    # Liam (T36) · ReviewLessonCard (teoría y ejemplos de una lección)
 │   ├── LessonExample.jsx          # Liam (T12) · ejemplos de la lección (lo usa LessonDetailScreen)
-│   └── PronunciationButton.jsx    # Liam (T20) · pronunciación por voz (expo-speech)
+│   └── PronunciationButton.jsx    # Liam (T20, T37) · MP3 de linkAudio (expo-audio) o voz (expo-speech)
 ├── hooks/                         # Lógica con estado de React
 │   ├── useCenterOnCurrentPlanet.js  # Rubén · centra el mapa en el planeta actual
 │   ├── useLesson.js               # Estrella · carga la lección (GET /lecciones/:id)
 │   ├── useMarkAsStudied.js        # Estrella · marca la lección como estudiada
-│   └── useGlossarySearch.js       # Liam · búsqueda con espera de 400 ms
+│   ├── useGlossarySearch.js       # Liam · búsqueda con espera de 400 ms
+│   └── useUnitReview.js           # Liam (T36) · carga unidad, lecciones y glosario del repaso
 ├── services/                      # API y lógica pura (sin React, se puede probar sola)
 │   ├── inglesApi.js               # Marvin (T03) · ÚNICO servicio de la API del módulo
 │   ├── lessons.js                 # Rubén · normalizeUnits(): adapta la respuesta de /contenidos
-│   └── galaxy.js                  # Rubén · buildGalaxies(), galaxyName() y geometría del camino
+│   ├── galaxy.js                  # Rubén · buildGalaxies(), galaxyName() y geometría del camino
+│   └── review.js                  # Liam (T36) · palabrasClaveDeUnidad(): términos del glosario en la unidad
 ├── navigation/
 │   ├── EnglishNavigator.jsx       # Rubén · stack mapa de galaxias → detalle del planeta
-│   ├── routes.js                  # Rubén · ENGLISH_ROUTES (TOPICS, LESSON_DETAIL, QUIZ, QUIZ_RESULT, UNIT_REVIEW)
-│   └── placeholders/              # Temporal: UnitReviewPlaceholder hasta que Liam suba T36
+│   └── routes.js                  # Rubén · ENGLISH_ROUTES (TOPICS, LESSON_DETAIL, QUIZ, QUIZ_RESULT, UNIT_REVIEW)
 └── index.js                       # Rubén · exporta EnglishNavigator, ENGLISH_ROUTES, GalaxyMapScreen y GlossaryScreen
 ```
 
@@ -264,6 +268,19 @@ Funciones de `inglesApi.js` (todas usan el cliente central con token, devuelven 
 | `buscarGlosario(q)` | `GET /glosarios/ingles` (con `?q=` solo si hay texto) |
 
 > **Regla:** cada uno edita solo sus archivos. Si necesitas una llamada nueva a la API, pídesela a Marvin para que la agregue en `inglesApi.js`.
+
+### Repaso final (T36)
+
+El agujero negro de cada galaxia se activa cuando todas sus lecciones están en ESTUDIADO y abre `UnitReviewScreen`. La pantalla es de solo lectura: muestra la teoría y los ejemplos de cada lección y las **palabras clave**, que son los términos del glosario que aparecen escritos en el título, la teoría o los ejemplos de la unidad (también en plural). Para que una palabra nueva del glosario salga en el repaso, debe estar escrita en alguna lección.
+
+### Modo sin conexión (T39)
+
+- `src/shared/services/offlineCache.js` guarda con AsyncStorage una copia de las tres **lecturas** de `inglesApi.js`: el contenido (`/contenidos/ingles`), cada lección abierta (`/lecciones/:id`) y el glosario completo. Si la API no responde, se devuelve la copia y aparece el aviso **"Offline · showing saved content"** (`OfflineBanner`, montado en `AppContent`).
+- Las **escrituras** (cuestionario y "Mark as studied") nunca usan caché: sin conexión muestran "Could not reach the server. Check your internet connection.".
+- Sin conexión, la búsqueda del glosario filtra la copia guardada; con conexión la sigue haciendo la API.
+- Al abrir la app sin internet, la sesión se conserva con el último usuario guardado (sin token ni contraseña en el caché). Solo un 401 cierra la sesión.
+- Al cerrar sesión se borra el caché, para que el siguiente usuario no vea los datos del anterior.
+- `pedir()` marca con `sinConexion: true` los errores en los que el servidor no respondió; así se distingue "sin internet" de un error de la API.
 
 ### Panel docente (`src/features/teacher-dashboard/`)
 
@@ -425,7 +442,32 @@ Se ejecutan con `npm run <script>`, por ejemplo `npm run lint`. `start` también
 | `lint` | `eslint .` | Revisa el código y el formato, sin modificar archivos. |
 | `format` | `prettier --write .` | Da formato al código. Modifica los archivos. Los `README.md` están excluidos. |
 
-## 9. Equipo
+## 9. Instalar el APK de prueba (T40)
+
+El APK se genera con [EAS Build](https://docs.expo.dev/build/introduction/) usando el perfil `preview` de `eas.json` (`buildType: apk`, se instala directo, sin tienda).
+
+**Enlace del APK 0.2.0:** _pendiente: pegar aquí el enlace de EAS al terminar el build._
+
+**Requisitos:** un teléfono Android 12 o superior con internet para el primer inicio de sesión.
+
+1. Abre el enlace en el teléfono (o escanea su código QR desde la computadora) y descarga el archivo `.apk`.
+2. Ábrelo. Si Android lo pide, permite **instalar apps de origen desconocido** para el navegador o el gestor de archivos.
+3. Abre **SmartQuest** e inicia sesión con `alumno1` / `Estudiante123!` o `profesor1` / `Docente123!`. El primer inicio puede tardar hasta 1 minuto mientras el servidor de Render despierta.
+4. Sin conexión se ven el mapa, las lecciones ya abiertas y el glosario guardado; el cuestionario y "Mark as studied" necesitan internet.
+
+**Para generar un APK nuevo** (requiere la cuenta de Expo del equipo):
+
+```bash
+npx eas-cli@latest login
+```
+
+```bash
+npx eas-cli@latest build -p android --profile preview
+```
+
+La primera vez, `eas-cli` pide vincular el proyecto y agrega `extra.eas.projectId` y `owner` en `app.json`: súbelos al repositorio. El paquete de Android es `com.smartquest.app` y no debe cambiar entre versiones.
+
+## 10. Equipo
 
 | Integrante | Rol |
 |---|---|

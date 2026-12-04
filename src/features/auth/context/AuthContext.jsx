@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
+import { marcarSinConexion } from '../../../shared/services/connectionStatus';
 import * as authService from '../services/authService';
 
 const AuthContext = createContext(null);
@@ -16,15 +17,29 @@ export function AuthProvider({ children }) {
     let activo = true;
 
     async function restaurarSesion() {
+      let tokenGuardado = null;
       try {
-        const tokenGuardado = await authService.getStoredToken();
+        tokenGuardado = await authService.getStoredToken();
         if (!tokenGuardado) return;
         const usuarioActual = await authService.getMe();
         if (activo) {
           setToken(tokenGuardado);
           setUsuario(usuarioActual);
         }
-      } catch {
+      } catch (error) {
+        // T39: sin conexión no se cierra la sesión; se abre con el usuario guardado
+        // y las pantallas muestran el contenido guardado con el aviso offline.
+        if (tokenGuardado && error?.sinConexion) {
+          const usuarioGuardado = await authService.restaurarSinConexion().catch(() => null);
+          if (usuarioGuardado) {
+            marcarSinConexion(true);
+            if (activo) {
+              setToken(tokenGuardado);
+              setUsuario(usuarioGuardado);
+            }
+            return;
+          }
+        }
         // Token inválido o vencido: se descarta y se pide iniciar sesión de nuevo.
         await authService.logout().catch(() => {});
       } finally {
