@@ -37,6 +37,7 @@ export function normalizeUnits(contenido) {
               ? LESSON_STATUS.STUDIED
               : LESSON_STATUS.PENDING,
           hasQuiz: Boolean(leccion.tieneCuestionario),
+          cuestionarioId: leccion.cuestionarioId ?? null,
         })),
     }));
 }

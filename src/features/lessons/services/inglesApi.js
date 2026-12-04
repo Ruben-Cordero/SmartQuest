@@ -1,9 +1,18 @@
 import { APP_SLUG } from '../../../config/apiConfig';
 import apiClient, { pedir } from '../../../shared/services/apiClient';
+import { invalidateCache } from '../../../shared/cache/queryCache';
 import { CACHE_KEYS, conCache } from '../../../shared/services/offlineCache';
+import { PROGRESS_QUERY_PREFIXES } from './queryKeys';
 
 // Las tres LECTURAS (contenido, lección y glosario) pasan por conCache (T39): si no
 // hay conexión, devuelven la última respuesta guardada. Las ESCRITURAS no usan caché.
+
+// Tras una escritura que cambia el progreso, las copias del contenido y de las lecciones
+// quedan viejas: las pantallas las vuelven a pedir al mostrarse (useCachedResource).
+function marcarProgresoViejo(respuesta) {
+  invalidateCache(...PROGRESS_QUERY_PREFIXES);
+  return respuesta;
+}
 
 /** GET /contenidos/{APP_SLUG}: la materia con su árbol de unidades y lecciones. */
 export function getContenidoIngles() {
@@ -30,7 +39,7 @@ export function marcarEstudiado(id) {
   return pedir(
     () => apiClient.post(`/lecciones/${encodeURIComponent(id)}/marcar-estudiado`),
     'Could not mark the lesson as studied. Please try again.',
-  );
+  ).then(marcarProgresoViejo);
 }
 
 export function iniciarCuestionario(cuestionarioId) {
@@ -55,7 +64,7 @@ export function finalizarCuestionario(intentoId) {
   return pedir(
     () => apiClient.post(`/intentos/${encodeURIComponent(intentoId)}/finalizar`),
     'Could not finish the quiz. Please try again.',
-  );
+  ).then(marcarProgresoViejo);
 }
 
 export function getHistorialCuestionario(cuestionarioId) {

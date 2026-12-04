@@ -6,7 +6,6 @@ import Animated, {
   cancelAnimation,
   Easing,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
@@ -14,15 +13,17 @@ import Animated, {
 
 import { colors, radius, spacing } from '../../../../config/theme';
 import { computePathLayout, PATH_LAYOUT } from '../../services/galaxy';
+import { useAnimationsActive } from '../../../../shared/hooks/useAnimationsActive';
 
 const PLACEHOLDER_PLANETS = 4;
 
 export default function MapSkeleton({ width }) {
-  const reduceMotion = useReducedMotion();
+  // Quieto si el usuario reduce el movimiento o si la animación no se ve.
+  const quieto = !useAnimationsActive();
   const opacidad = useSharedValue(0.55);
 
   useEffect(() => {
-    if (reduceMotion) {
+    if (quieto) {
       cancelAnimation(opacidad);
       opacidad.set(0.55);
       return undefined;
@@ -31,7 +32,7 @@ export default function MapSkeleton({ width }) {
       withRepeat(withTiming(0.25, { duration: 900, easing: Easing.inOut(Easing.sin) }), -1, true),
     );
     return () => cancelAnimation(opacidad);
-  }, [reduceMotion, opacidad]);
+  }, [quieto, opacidad]);
 
   const estilo = useAnimatedStyle(() => ({ opacity: opacidad.get() }));
   const { points } = computePathLayout(PLACEHOLDER_PLANETS, width);

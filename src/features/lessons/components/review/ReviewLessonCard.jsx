@@ -1,13 +1,14 @@
 // Dueño: Liam (T36). Una lección dentro del repaso final: número y título del
 // planeta, teoría (LessonSectionCard de Estrella) y ejemplos (LessonExample, T12).
 // Solo lectura: no tiene botones que cambien el progreso.
+import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colors, fonts, spacing, typography } from '../../../../config/theme';
 import LessonSectionCard from '../lesson/LessonSectionCard';
 import LessonExample from '../LessonExample';
 
-export default function ReviewLessonCard({ leccion }) {
+function ReviewLessonCard({ leccion }) {
   return (
     <View style={styles.container} testID={`review-lesson-${leccion.id}`}>
       <Text style={styles.planeta}>Planet {leccion.numero}</Text>
@@ -24,6 +25,10 @@ export default function ReviewLessonCard({ leccion }) {
     </View>
   );
 }
+
+// memo: la tarjeta no se vuelve a dibujar si su dato no cambió (por ejemplo,
+// mientras se escribe en el buscador o se actualiza la pantalla).
+export default memo(ReviewLessonCard);
 
 const styles = StyleSheet.create({
   container: {

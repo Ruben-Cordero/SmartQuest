@@ -4,16 +4,24 @@
 // La regla del proyecto se mantiene: los datos vienen de la API; el caché solo
 // repite la última respuesta. Las acciones que escriben (cuestionario, marcar como
 // estudiado) nunca usan caché: sin conexión fallan con su mensaje normal.
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import {
+  clearCache,
+  getCacheSession,
+  readCache,
+  readStored,
+  setCacheSession,
+  fetchQuery,
+  writeCache,
+} from '../cache/queryCache';
 import { marcarSinConexion } from './connectionStatus';
 
-const PREFIJO = '@smartquest/cache/';
+// Desde la optimización de rendimiento, las copias viven en la caché única
+// (shared/cache/queryCache.js), que también usan las pantallas para mostrar datos al
+// instante. Este archivo conserva sus funciones y su comportamiento sin conexión.
 const CLAVE_USUARIO = 'usuario-sesion';
-let sesionActiva = null;
 
 export function establecerCacheSesion(identificador) {
-  sesionActiva = identificador ? { prefijo: `${PREFIJO}sesion/${identificador}/` } : null;
+  setCacheSession(identificador || null);
   marcarSinConexion(false);
 }
 
@@ -33,27 +41,6 @@ export function esErrorDeConexion(error) {
   return error?.sinConexion === true;
 }
 
-/** Guarda datos en el caché. Si AsyncStorage falla, la app sigue sin caché. */
-async function guardarEnCache(sesion, clave, datos) {
-  try {
-    const registro = JSON.stringify({ guardadoEn: Date.now(), datos });
-    await AsyncStorage.setItem(sesion.prefijo + clave, registro);
-  } catch {
-    // Sin espacio o sin permiso: no es grave, solo no habrá copia offline.
-  }
-}
-
-/** @returns {Promise<any|null>} los datos guardados, o null si no hay copia. */
-async function leerDeCache(sesion, clave) {
-  try {
-    const registro = await AsyncStorage.getItem(sesion.prefijo + clave);
-    if (!registro) return null;
-    return JSON.parse(registro)?.datos ?? null;
-  } catch {
-    return null;
-  }
-}
-
 /**
  * Hace la petición a la API y guarda la respuesta. Si la API no responde y hay
  * una copia guardada, devuelve la copia y marca la app como "sin conexión".
@@ -68,23 +55,26 @@ async function leerDeCache(sesion, clave) {
  */
 export async function conCache(clave, peticion, opciones = {}) {
   const { guardar = true, adaptarGuardado = (guardado) => guardado } = opciones;
-  const sesion = sesionActiva;
+  const sesion = getCacheSession();
   try {
-    const datos = await peticion();
-    if (sesion && sesion === sesionActiva) {
+    // Con guardar, el pedido se comparte si otra pantalla ya lo hizo (por ejemplo, la precarga).
+    const datos = guardar ? await fetchQuery(clave, peticion, { force: true }) : await peticion();
+    if (sesion && sesion === getCacheSession()) {
       marcarSinConexion(false);
-      if (guardar && datos != null) {
-        await guardarEnCache(sesion, clave, datos);
-      }
     }
     return datos;
   } catch (error) {
     // La copia se usa solo si no hubo respuesta HTTP y la sesión sigue siendo la misma.
-    if (sesion && sesion === sesionActiva && error?.status == null && esErrorDeConexion(error)) {
-      const guardado = await leerDeCache(sesion, clave);
-      if (guardado !== null && sesion === sesionActiva) {
+    if (
+      sesion &&
+      sesion === getCacheSession() &&
+      error?.status == null &&
+      esErrorDeConexion(error)
+    ) {
+      const guardado = await readCache(clave);
+      if (guardado && sesion === getCacheSession()) {
         marcarSinConexion(true);
-        return adaptarGuardado(guardado);
+        return adaptarGuardado(guardado.data);
       }
     }
     throw error;
@@ -99,28 +89,21 @@ function datosPublicosDelUsuario(usuario) {
 
 /** Guarda el usuario de la sesión para poder abrir la app sin conexión. */
 export function guardarUsuarioSesion(usuario) {
-  if (!sesionActiva || !usuario?.rol) return Promise.resolve();
-  return guardarEnCache(sesionActiva, CLAVE_USUARIO, datosPublicosDelUsuario(usuario));
+  if (!getCacheSession() || !usuario?.rol) return Promise.resolve();
+  writeCache(CLAVE_USUARIO, datosPublicosDelUsuario(usuario));
+  return Promise.resolve();
 }
 
 /** @returns {Promise<object|null>} el usuario guardado para esa sesión. */
-export function leerUsuarioSesion(identificador) {
-  if (!identificador) return Promise.resolve(null);
-  return leerDeCache({ prefijo: `${PREFIJO}sesion/${identificador}/` }, CLAVE_USUARIO);
+export async function leerUsuarioSesion(identificador) {
+  const guardado = await readStored(identificador, CLAVE_USUARIO);
+  return guardado?.data ?? null;
 }
 
 /**
  * Borra todo el caché de SmartQuest. Se llama al cerrar sesión para que el
  * siguiente usuario no vea el progreso ni los datos del anterior.
  */
-export async function limpiarCache() {
-  try {
-    const claves = await AsyncStorage.getAllKeys();
-    const nuestras = claves.filter((clave) => clave.startsWith(PREFIJO));
-    if (nuestras.length > 0) {
-      await AsyncStorage.multiRemove(nuestras);
-    }
-  } catch {
-    // Una nueva sesión usa su propio prefijo aunque falle el borrado.
-  }
+export function limpiarCache() {
+  return clearCache();
 }

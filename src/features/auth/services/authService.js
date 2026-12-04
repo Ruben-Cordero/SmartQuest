@@ -105,9 +105,31 @@ export async function getMe(token, opciones) {
   return usuario;
 }
 
+// Errores en los que el servidor no está disponible (sin internet, dormido o saturado):
+// la sesión sigue siendo válida y se usa la copia guardada.
+function esFallaTemporal(error) {
+  return (
+    error?.sinConexion || error?.status === 408 || error?.status === 429 || error?.status >= 500
+  );
+}
+
+/**
+ * Recupera la sesión guardada al abrir la app.
+ * - Con usuario guardado: entra al instante, sin esperar al servidor (que puede tardar
+ *   hasta un minuto si estaba dormido). Devuelve verificar = true para que AuthContext
+ *   confirme la sesión en segundo plano con verificarSesion().
+ * - Sin usuario guardado (sesiones de versiones anteriores): espera a GET /auth/me.
+ * @returns {Promise<{ token: string, usuario: object, verificar: boolean }|null>}
+ */
 export async function restaurarSesion() {
   const sesion = await leerSesion();
   if (!sesion?.token) return null;
+
+  const guardado = sesion.cacheId ? await leerUsuarioSesion(sesion.cacheId) : null;
+  if (guardado?.rol) {
+    activarSesion(sesion);
+    return { token: sesion.token, usuario: guardado, verificar: true };
+  }
 
   let usuario;
   try {
@@ -117,20 +139,31 @@ export async function restaurarSesion() {
       await logout();
       return null;
     }
-    const temporal =
-      error?.sinConexion || error?.status === 408 || error?.status === 429 || error?.status >= 500;
-    if (!temporal) throw error;
-
-    usuario = await leerUsuarioSesion(sesion.cacheId);
-    if (!usuario?.rol) throw error;
-    activarSesion(sesion);
-    marcarSinConexion(true);
-    return { token: sesion.token, usuario };
+    throw error;
   }
 
   activarSesion(sesion.cacheId ? sesion : await crearSesion(sesion.token));
   await guardarUsuarioSesion(usuario);
-  return { token: sesion.token, usuario };
+  return { token: sesion.token, usuario, verificar: false };
+}
+
+/**
+ * Confirma con la API una sesión que se abrió con el usuario guardado.
+ * @returns {Promise<object|null>} el usuario actualizado, o null si el token venció (401).
+ *   Si el servidor no responde, marca la app "sin conexión" y lanza el error: la sesión se
+ *   mantiene y AuthContext vuelve a intentarlo cuando vuelva la conexión.
+ */
+export async function verificarSesion(token) {
+  try {
+    const usuario = await getMe(token);
+    await guardarUsuarioSesion(usuario);
+    marcarSinConexion(false);
+    return usuario;
+  } catch (error) {
+    if (error?.status === HTTP_UNAUTHORIZED) return null;
+    if (esFallaTemporal(error)) marcarSinConexion(true);
+    throw error;
+  }
 }
 
 /** Cierra la sesión: borra el token guardado y el caché offline del usuario. */

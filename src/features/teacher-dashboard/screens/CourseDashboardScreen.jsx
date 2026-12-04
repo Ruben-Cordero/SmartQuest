@@ -2,10 +2,13 @@
 // indicadores, lecciones completadas por estudiante (barras), a qué hora completan
 // las actividades, quién hizo qué (cuadrícula), avance por lección, promedio de
 // cuestionarios y, al final, la lista de estudiantes (tabla). Al tocar un estudiante
-// se abre su detalle. Estados: esqueleto, error con Retry, 403 sin Retry, vacío y
-// deslizar para recargar.
-import { useCallback, useMemo } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
+// se abre su detalle.
+// Carga por etapas (useCourseDashboard): la lista y los indicadores básicos aparecen
+// primero; las gráficas cuando llega la actividad (con barra de avance), o al instante
+// si hay una copia guardada. Estados: esqueleto, error con Retry, 403 sin Retry, vacío
+// y deslizar para recargar.
+import { memo, useCallback, useMemo } from 'react';
+import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fonts, spacing, typography } from '../../../config/theme';
 import {
@@ -16,7 +19,8 @@ import {
   KpiGrid,
 } from '../../../shared/components/charts';
 import ErrorState from '../../../shared/components/ErrorState';
-import { MessageBubble, SpaceBackground } from '../../../shared/components/space';
+import { MessageBubble, ProgressBar, SpaceBackground } from '../../../shared/components/space';
+import UpdatedAgo from '../../../shared/components/UpdatedAgo';
 import { ASYNC_STATUS } from '../../../shared/hooks/useAsyncResource';
 import { screenContent } from '../../../shared/styles/layout';
 import StudentListSkeleton from '../components/StudentListSkeleton';
@@ -30,30 +34,35 @@ const HTTP_FORBIDDEN = 403;
 const MAX_GRADE = 7;
 const HOURS_NOTE =
   'Hour of the day each lesson or quiz was completed, in your local time. The app does not track how long students practice.';
+const PENDIENTE = '…';
 
 function percent(value) {
   return `${Math.round(value * 100)}%`;
 }
 
-function kpisDelCurso({ kpis }, students) {
+// Indicadores: los de la lista están desde el principio; los de actividad, cuando llega.
+function kpisDelCurso(students, stats) {
   const avance = average(students.map((s) => s.progress));
+  const k = stats?.kpis;
   return [
     {
       label: 'Students',
-      value: String(kpis.students),
-      caption: `${kpis.activeStudents} active in English`,
+      value: String(students.length),
+      caption: k ? `${k.activeStudents} active in English` : 'Loading activity…',
     },
     {
       label: 'Activities done',
-      value: `${kpis.activitiesDone} / ${kpis.activitiesTotal}`,
-      caption: `${percent(kpis.completion)} of English lessons`,
+      value: k ? `${k.activitiesDone} / ${k.activitiesTotal}` : PENDIENTE,
+      caption: k ? `${percent(k.completion)} of English lessons` : 'Loading activity…',
     },
     {
       label: 'Avg. quiz grade',
-      value: formatGrade(kpis.averageGrade) ?? '—',
-      caption: kpis.quizzesTaken
-        ? `${kpis.quizzesTaken} ${kpis.quizzesTaken === 1 ? 'quiz' : 'quizzes'} graded`
-        : 'No quizzes yet',
+      value: k ? (formatGrade(k.averageGrade) ?? '—') : PENDIENTE,
+      caption: !k
+        ? 'Loading activity…'
+        : k.quizzesTaken
+          ? `${k.quizzesTaken} ${k.quizzesTaken === 1 ? 'quiz' : 'quizzes'} graded`
+          : 'No quizzes yet',
     },
     {
       label: 'Overall progress',
@@ -63,9 +72,25 @@ function kpisDelCurso({ kpis }, students) {
   ];
 }
 
-function Dashboard({ data, onOpenStudent }) {
-  const { students, lessons, stats } = data;
+function ActivityLoading({ loaded, total }) {
+  return (
+    <ChartCard
+      title="Loading activity"
+      subtitle={`Reading each student's English lessons: ${loaded} / ${total}.`}
+      footnote="The charts will appear in a moment. The list of students is ready below."
+    >
+      <ProgressBar
+        value={loaded}
+        max={total || 1}
+        color={colors.chart.bar}
+        accessibilityLabel={`Loading activity, ${loaded} of ${total}`}
+      />
+    </ChartCard>
+  );
+}
 
+// memo: las gráficas solo se recalculan cuando cambian sus datos (no al girar la recarga).
+const ActivityCharts = memo(function ActivityCharts({ students, lessons, stats, onOpenStudent }) {
   const columnas = useMemo(
     () => lessons.map((l, i) => ({ id: l.id, short: `L${i + 1}`, title: l.title })),
     [lessons],
@@ -92,14 +117,8 @@ function Dashboard({ data, onOpenStudent }) {
       valueLabel: `${formatGrade(r.averageGrade)} / ${MAX_GRADE}`,
     }));
 
-  if (students.length === 0) {
-    return <MessageBubble>No students in this course yet</MessageBubble>;
-  }
-
   return (
     <>
-      <KpiGrid items={kpisDelCurso(stats, students)} />
-
       <ChartCard
         title="Lessons completed per student"
         subtitle={`English lessons done out of ${lessons.length}. Tap a name to see the details.`}
@@ -135,21 +154,52 @@ function Dashboard({ data, onOpenStudent }) {
           emptyText="No quiz grades yet."
         />
       </ChartCard>
+    </>
+  );
+});
+
+// Todo lo que va antes de la lista de estudiantes: indicadores, gráficas y títulos.
+function DashboardHeader({ data, stats, activity, onOpenStudent }) {
+  const { students, lessons } = data;
+  return (
+    <View style={styles.header}>
+      <UpdatedAgo updatedAt={activity.updatedAt} updating={activity.loading && activity.ready} />
+      <KpiGrid items={kpisDelCurso(students, activity.ready ? stats : null)} />
+
+      {activity.ready && stats ? (
+        <ActivityCharts
+          students={students}
+          lessons={lessons}
+          stats={stats}
+          onOpenStudent={onOpenStudent}
+        />
+      ) : (
+        <ActivityLoading loaded={activity.loaded} total={activity.total} />
+      )}
+
+      {activity.failed > 0 ? (
+        <Text style={styles.note}>Some activity could not be loaded. Pull down to try again.</Text>
+      ) : null}
 
       <Text style={styles.sectionTitle} accessibilityRole="header">
         Students
       </Text>
       <Text style={styles.note}>Overall progress includes every subject, not only English.</Text>
-      {students.map((s) => (
-        <StudentRow key={s.id} student={s} onPress={() => onOpenStudent(s)} />
-      ))}
-    </>
+    </View>
   );
+}
+
+function claveEstudiante(student) {
+  return String(student.id);
+}
+
+function Separador() {
+  return <View style={styles.separator} />;
 }
 
 export default function CourseDashboardScreen({ route, navigation }) {
   const cursoId = route?.params?.cursoId;
-  const { data, status, error, errorStatus, refreshing, retry, refresh } =
+  const { data, stats, activity, status, error, errorStatus, refreshing, retry, refresh } =
     useCourseDashboard(cursoId);
 
   // Acepta filas de cualquier gráfica: todas traen id y name o label.
@@ -162,7 +212,15 @@ export default function CourseDashboardScreen({ route, navigation }) {
     [navigation],
   );
 
-  function renderContent() {
+  const renderEstudiante = useCallback(
+    ({ item }) => <StudentRow student={item} onPress={abrirEstudiante} />,
+    [abrirEstudiante],
+  );
+
+  const conLista = status === ASYNC_STATUS.SUCCESS && data?.students?.length > 0;
+
+  // Carga, error o curso vacío: contenido corto, basta un ScrollView.
+  function renderEstado() {
     if (status === ASYNC_STATUS.LOADING) {
       return <StudentListSkeleton label="Loading the course dashboard" />;
     }
@@ -173,35 +231,49 @@ export default function CourseDashboardScreen({ route, navigation }) {
         <ErrorState message={error} onRetry={retry} />
       );
     }
-    return (
-      <>
-        <Dashboard data={data} onOpenStudent={abrirEstudiante} />
-        {data.incomplete ? (
-          <Text style={styles.note}>
-            Some activity could not be loaded. Pull down to try again.
-          </Text>
-        ) : null}
-      </>
-    );
+    return <MessageBubble>No students in this course yet</MessageBubble>;
   }
+
+  const recarga =
+    status === ASYNC_STATUS.SUCCESS ? (
+      <RefreshControl
+        refreshing={refreshing}
+        onRefresh={refresh}
+        tintColor={colors.primary}
+        colors={[colors.primary]}
+      />
+    ) : undefined;
 
   return (
     <SpaceBackground seed="course-dashboard">
-      <ScrollView
-        contentContainerStyle={[screenContent, styles.content]}
-        refreshControl={
-          status === ASYNC_STATUS.SUCCESS ? (
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={refresh}
-              tintColor={colors.primary}
-              colors={[colors.primary]}
+      {conLista ? (
+        // FlatList: en cursos grandes solo se dibujan las filas de estudiantes que se ven.
+        <FlatList
+          data={data.students}
+          keyExtractor={claveEstudiante}
+          renderItem={renderEstudiante}
+          ItemSeparatorComponent={Separador}
+          ListHeaderComponent={
+            <DashboardHeader
+              data={data}
+              stats={stats}
+              activity={activity}
+              onOpenStudent={abrirEstudiante}
             />
-          ) : undefined
-        }
-      >
-        {renderContent()}
-      </ScrollView>
+          }
+          initialNumToRender={6}
+          windowSize={7}
+          contentContainerStyle={screenContent}
+          refreshControl={recarga}
+        />
+      ) : (
+        <ScrollView
+          contentContainerStyle={[screenContent, styles.content]}
+          refreshControl={recarga}
+        >
+          {renderEstado()}
+        </ScrollView>
+      )}
     </SpaceBackground>
   );
 }
@@ -209,6 +281,13 @@ export default function CourseDashboardScreen({ route, navigation }) {
 const styles = StyleSheet.create({
   content: {
     gap: spacing.md,
+  },
+  header: {
+    gap: spacing.md,
+    marginBottom: spacing.md,
+  },
+  separator: {
+    height: spacing.md,
   },
   sectionTitle: {
     marginTop: spacing.sm,

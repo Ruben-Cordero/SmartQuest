@@ -7,9 +7,11 @@
  * @param {T[]} items
  * @param {number} limit
  * @param {(item: T) => Promise<R>} fn
+ * @param {(index: number, result: { ok: boolean, value?: R, error?: Error }) => void} [onResult]
+ *   se llama apenas termina cada elemento (para mostrar avance o resultados parciales)
  * @returns {Promise<Array<{ ok: boolean, value?: R, error?: Error }>>}
  */
-export async function mapWithConcurrency(items, limit, fn) {
+export async function mapWithConcurrency(items, limit, fn, onResult) {
   const resultados = new Array(items.length);
   let siguiente = 0;
 
@@ -22,6 +24,7 @@ export async function mapWithConcurrency(items, limit, fn) {
       } catch (error) {
         resultados[indice] = { ok: false, error };
       }
+      onResult?.(indice, resultados[indice]);
     }
   }
 

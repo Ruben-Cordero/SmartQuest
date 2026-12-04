@@ -1,10 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
-import {
-  finalizarCuestionario,
-  iniciarCuestionario,
-  responderPregunta,
-} from '../../lessons/services/inglesApi';
+import { finalizarCuestionario, iniciarCuestionario, responderPregunta } from '../../lessons/api';
 
 // React Navigation conserva un objeto de navegación por entrada del stack,
 // incluso si la pantalla se remonta o se vuelven a enviar sus parámetros.

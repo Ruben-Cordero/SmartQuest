@@ -5,7 +5,6 @@ import Animated, {
   cancelAnimation,
   Easing,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
@@ -24,6 +23,7 @@ import Svg, {
 
 import { colors, spacing } from '../../../config/theme';
 import { planetLook } from './planetPalettes';
+import { useAnimationsActive } from '../../hooks/useAnimationsActive';
 
 export const PLANET_STATES = {
   COMPLETED: 'completed',
@@ -148,6 +148,28 @@ function RingHalf({ look, front, apagado }) {
   );
 }
 
+// Pulso suave del planeta actual (en el hilo de UI). Va en su propio componente para
+// que solo este planeta escuche si la pantalla se ve: los demás (SVG pesados) no se
+// vuelven a dibujar al entrar o salir del mapa. Quieto con "reducir movimiento" o si
+// la pantalla no se ve.
+function Latido({ style, children }) {
+  const quieto = !useAnimationsActive();
+  const pulso = useSharedValue(1);
+  useEffect(() => {
+    if (quieto) {
+      cancelAnimation(pulso);
+      pulso.set(1);
+      return undefined;
+    }
+    pulso.set(
+      withRepeat(withTiming(1.06, { duration: 1400, easing: Easing.inOut(Easing.sin) }), -1, true),
+    );
+    return () => cancelAnimation(pulso);
+  }, [quieto, pulso]);
+  const estiloPulso = useAnimatedStyle(() => ({ transform: [{ scale: pulso.get() }] }));
+  return <Animated.View style={[style, estiloPulso]}>{children}</Animated.View>;
+}
+
 function PlanetComponent({
   seed,
   index = 0,
@@ -165,22 +187,8 @@ function PlanetComponent({
   const { palette, feature } = look;
   const cuerpo = bloqueado ? LOCKED_STOPS : palette.stops;
 
-  // Pulso suave del planeta actual (en el hilo de UI). Sin animación si el usuario
-  // activó "reducir movimiento".
-  const reduceMotion = useReducedMotion();
-  const pulso = useSharedValue(1);
-  useEffect(() => {
-    if (!actual || reduceMotion) {
-      cancelAnimation(pulso);
-      pulso.set(1);
-      return undefined;
-    }
-    pulso.set(
-      withRepeat(withTiming(1.06, { duration: 1400, easing: Easing.inOut(Easing.sin) }), -1, true),
-    );
-    return () => cancelAnimation(pulso);
-  }, [actual, reduceMotion, pulso]);
-  const estiloPulso = useAnimatedStyle(() => ({ transform: [{ scale: pulso.get() }] }));
+  // Solo el planeta actual late; los demás usan una vista fija.
+  const Cuerpo = actual ? Latido : View;
 
   const moonX = C + Math.cos(look.moonAngle) * (R + 20);
   const moonY = C + Math.sin(look.moonAngle) * (R + 20);
@@ -192,7 +200,7 @@ function PlanetComponent({
       accessibilityRole={accessibilityLabel ? 'image' : undefined}
       accessibilityLabel={accessibilityLabel}
     >
-      <Animated.View style={[{ width: size, height: size }, estiloPulso]}>
+      <Cuerpo style={{ width: size, height: size }}>
         <Svg width={size} height={size} viewBox={`0 0 ${VIEW} ${VIEW}`}>
           <Defs>
             <RadialGradient id={`${id}-body`} cx="38%" cy="32%" r="75%">
@@ -290,7 +298,7 @@ function PlanetComponent({
             />
           </View>
         )}
-      </Animated.View>
+      </Cuerpo>
 
       {/* Estrellas (1 a 3) solo si vienen de un resultado real */}
       {state === PLANET_STATES.COMPLETED && stars > 0 && (

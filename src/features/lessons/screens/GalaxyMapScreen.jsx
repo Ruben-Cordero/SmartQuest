@@ -2,13 +2,14 @@
 // planeta. Datos: GET /contenidos/ingles (inglesApi.js); el estado de cada planeta
 // sale del campo "estado" que devuelve la API. Nada de datos locales.
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
 
 import { layout, spacing } from '../../../config/theme';
 import ErrorState from '../../../shared/components/ErrorState';
 import { MessageBubble, SpaceBackground } from '../../../shared/components/space';
-import { ASYNC_STATUS, useAsyncResource } from '../../../shared/hooks/useAsyncResource';
+import { ASYNC_STATUS } from '../../../shared/hooks/useAsyncResource';
+import { useCachedResource } from '../../../shared/hooks/useCachedResource';
 import { useAuth } from '../../auth';
 import GalaxyHeader from '../components/galaxy/GalaxyHeader';
 import GalaxySection from '../components/galaxy/GalaxySection';
@@ -18,6 +19,8 @@ import { ENGLISH_ROUTES } from '../navigation/routes';
 import { buildGalaxies } from '../services/galaxy';
 import { getContenidoIngles } from '../services/inglesApi';
 import { normalizeUnits } from '../services/lessons';
+import { prefetchUnitReview } from '../services/prefetch';
+import { LESSON_QUERY } from '../services/queryKeys';
 
 export default function GalaxyMapScreen() {
   const navigation = useNavigation();
@@ -25,12 +28,33 @@ export default function GalaxyMapScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const mapWidth = Math.min(windowWidth - spacing.md * 2, layout.maxContentWidth);
 
-  const { data: contenido, status, error, retry, refresh } = useAsyncResource(getContenidoIngles);
+  // Memoria compartida: el mapa aparece al instante con lo último guardado y se
+  // actualiza en segundo plano.
+  const {
+    data: contenido,
+    status,
+    error,
+    retry,
+    refreshIfStale,
+  } = useCachedResource(LESSON_QUERY.CONTENIDO, getContenidoIngles);
   const galaxies = useMemo(() => buildGalaxies(normalizeUnits(contenido)), [contenido]);
 
-  // Al volver al mapa (por ejemplo, tras marcar una lección como estudiada) se pide
-  // de nuevo el progreso a la API, en silencio, para desbloquear el siguiente planeta.
-  // La primera vez no hace falta: los datos se acaban de cargar al abrir la pantalla.
+  // Galaxia completa → su agujero negro está disponible: se precargan sus lecciones para
+  // que el repaso final abra al instante.
+  useEffect(() => {
+    galaxies
+      .filter((g) => g.total > 0 && g.completed === g.total)
+      .forEach((g) =>
+        prefetchUnitReview(
+          g.id,
+          g.planets.map((p) => p.id),
+        ),
+      );
+  }, [galaxies]);
+
+  // Al volver al mapa se actualiza en silencio solo si los datos están viejos. Marcar
+  // una lección o terminar un cuestionario los marca como viejos (inglesApi.js), así que
+  // el siguiente planeta se desbloquea al volver. La primera vez no hace falta.
   const primerFoco = useRef(true);
   useFocusEffect(
     useCallback(() => {
@@ -38,8 +62,8 @@ export default function GalaxyMapScreen() {
         primerFoco.current = false;
         return;
       }
-      refresh();
-    }, [refresh]),
+      refreshIfStale();
+    }, [refreshIfStale]),
   );
   const { scrollRef, onViewportLayout, onSectionLayout, onPathLayout } = useCenterOnCurrentPlanet(
     galaxies,
@@ -48,7 +72,9 @@ export default function GalaxyMapScreen() {
 
   // Estable entre renders para que los caminos (memo) no se vuelvan a dibujar.
   const handleOpenPlanet = useCallback(
-    (lessonId) => navigation.navigate(ENGLISH_ROUTES.LESSON_DETAIL, { lessonId }),
+    // cuestionarioId permite a la lección pedir su historial en paralelo.
+    (lessonId, cuestionarioId) =>
+      navigation.navigate(ENGLISH_ROUTES.LESSON_DETAIL, { lessonId, cuestionarioId }),
     [navigation],
   );
 

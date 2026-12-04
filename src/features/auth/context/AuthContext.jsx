@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { useOfflineStatus } from '../../../shared/hooks/useOfflineStatus';
 import { marcarSinConexion } from '../../../shared/services/connectionStatus';
@@ -17,16 +25,47 @@ export function AuthProvider({ children }) {
   // Mensaje para mostrar en el login tras un cierre de sesión forzado (p. ej. rol no reconocido).
   const [aviso, setAviso] = useState(null);
   const sinConexion = useOfflineStatus();
+  // Token de la sesión abierta ahora; sirve para ignorar respuestas de una sesión ya cerrada.
+  const tokenVigente = useRef(null);
+
+  const logout = useCallback(async (mensaje = null) => {
+    tokenVigente.current = null;
+    try {
+      await authService.logout();
+    } finally {
+      setToken(null);
+      setUsuario(null);
+      setAviso(typeof mensaje === 'string' ? mensaje : null);
+    }
+  }, []);
 
   useEffect(() => {
     let activo = true;
+
+    // La sesión se abrió con el usuario guardado: se confirma con la API sin bloquear
+    // la app. Solo un 401 la cierra; sin conexión se mantiene (y se reintenta abajo).
+    async function verificarEnSegundoPlano(sesionToken) {
+      try {
+        const actualizado = await authService.verificarSesion(sesionToken);
+        if (!activo || tokenVigente.current !== sesionToken) return;
+        if (actualizado) {
+          setUsuario(actualizado);
+        } else {
+          await logout(AUTH_ERRORS.SESSION_EXPIRED);
+        }
+      } catch {
+        // Servidor no disponible: se sigue con el usuario guardado.
+      }
+    }
 
     async function recuperarSesion() {
       try {
         const sesion = await authService.restaurarSesion();
         if (activo && sesion) {
+          tokenVigente.current = sesion.token;
           setToken(sesion.token);
           setUsuario(sesion.usuario);
+          if (sesion.verificar) verificarEnSegundoPlano(sesion.token);
         }
       } catch (error) {
         if (activo) setAviso(error?.message || AUTH_ERRORS.RESTORE_FAILED);
@@ -39,24 +78,15 @@ export function AuthProvider({ children }) {
     return () => {
       activo = false;
     };
-  }, []);
+  }, [logout]);
 
   const login = useCallback(async (username, password) => {
     setAviso(null);
     const data = await authService.login(username, password);
+    tokenVigente.current = data.token;
     setToken(data.token);
     setUsuario(data.usuario);
     return data.usuario;
-  }, []);
-
-  const logout = useCallback(async (mensaje = null) => {
-    try {
-      await authService.logout();
-    } finally {
-      setToken(null);
-      setUsuario(null);
-      setAviso(typeof mensaje === 'string' ? mensaje : null);
-    }
   }, []);
 
   useEffect(() => {

@@ -1,11 +1,12 @@
 // Dueño: Rubén (T26). Tarjeta tocable de un curso del docente.
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colors, fonts, spacing, typography } from '../../../config/theme';
 import { SpaceCard } from '../../../shared/components/space';
 
-export default function CourseCard({ name, onPress }) {
+function CourseCard({ name, onPress }) {
   return (
     <SpaceCard
       onPress={onPress}
@@ -22,6 +23,8 @@ export default function CourseCard({ name, onPress }) {
     </SpaceCard>
   );
 }
+
+export default memo(CourseCard);
 
 const styles = StyleSheet.create({
   card: {

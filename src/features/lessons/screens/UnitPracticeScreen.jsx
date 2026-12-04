@@ -1,4 +1,3 @@
-import { useReducer } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { colors, fonts, spacing, typography } from '../../../config/theme';
@@ -10,29 +9,33 @@ import {
   SpaceCard,
 } from '../../../shared/components/space';
 import { screenContent } from '../../../shared/styles/layout';
-import FeedbackItem from '../../quiz/components/FeedbackItem';
-import QuestionCard from '../../quiz/components/QuestionCard';
+import { FeedbackItem, QuestionCard } from '../../quiz';
+import { useUnitPractice } from '../hooks/useUnitPractice';
 import { ENGLISH_ROUTES } from '../navigation/routes';
-import {
-  calificarPractica,
-  getPracticeBank,
-  mezclarPreguntas,
-  reducirPractica,
-} from '../services/practiceBank';
+import { getPracticeBank } from '../services/practiceBank';
 
 const EDGES = ['left', 'right', 'bottom'];
 
 function Practice({ banco, volver }) {
-  // El intento y sus respuestas solo viven en esta pantalla.
-  const [estado, dispatch] = useReducer(reducirPractica, banco, (preguntas) =>
-    reducirPractica(null, { tipo: 'iniciar', preguntas: mezclarPreguntas(preguntas) }),
-  );
-  const { preguntas, indice, seleccion, respuestas } = estado;
-  const pregunta = preguntas[indice];
-  const total = preguntas.length;
+  // El intento y sus respuestas solo viven en esta pantalla (hooks/useUnitPractice.js).
+  const {
+    preguntas,
+    indice,
+    total,
+    seleccion,
+    respuestas,
+    pregunta,
+    respuesta,
+    feedback,
+    resultado,
+    seleccionar,
+    confirmar,
+    avanzar,
+    reiniciar,
+  } = useUnitPractice(banco);
 
-  if (!pregunta) {
-    const { aciertos, porcentaje, aprobado } = calificarPractica(respuestas);
+  if (resultado) {
+    const { aciertos, porcentaje, aprobado } = resultado;
     return (
       <ScrollView key="results" contentContainerStyle={[screenContent, styles.content]}>
         <SpaceCard style={styles.content}>
@@ -43,10 +46,7 @@ function Practice({ banco, volver }) {
           <Text style={styles.body}>Passing score: 80%</Text>
           <ProgressBar value={aciertos} max={total} accessibilityLabel="Correct answers" />
         </SpaceCard>
-        <SpaceButton
-          title="Try Again"
-          onPress={() => dispatch({ tipo: 'iniciar', preguntas: mezclarPreguntas(banco) })}
-        />
+        <SpaceButton title="Try Again" onPress={reiniciar} />
         <SpaceButton title="Back to Galaxy" variant="secondary" onPress={volver} />
         <Text accessibilityRole="header" style={styles.heading}>
           Answer Review
@@ -63,13 +63,6 @@ function Practice({ banco, volver }) {
     );
   }
 
-  const respuesta = respuestas[indice];
-  const feedback = respuesta && {
-    esCorrecta: respuesta.acerto,
-    opcionCorrectaId: respuesta.opcionCorrectaId,
-    explicacion: respuesta.solucion,
-  };
-
   return (
     <ScrollView key={pregunta.id} contentContainerStyle={[screenContent, styles.content]}>
       <ScreenTitle title={`Question ${indice + 1} of ${total}`} />
@@ -78,19 +71,15 @@ function Practice({ banco, volver }) {
         question={pregunta}
         selectedId={seleccion}
         feedback={feedback}
-        onSelect={(preguntaId, opcionId) => dispatch({ tipo: 'seleccionar', preguntaId, opcionId })}
+        onSelect={seleccionar}
       />
       {respuesta ? (
         <SpaceButton
           title={indice + 1 === total ? 'Finish Review' : 'Next Question'}
-          onPress={() => dispatch({ tipo: 'avanzar', preguntaId: pregunta.id })}
+          onPress={avanzar}
         />
       ) : (
-        <SpaceButton
-          title="Confirm"
-          disabled={seleccion === null}
-          onPress={() => dispatch({ tipo: 'confirmar', preguntaId: pregunta.id })}
-        />
+        <SpaceButton title="Confirm" disabled={seleccion === null} onPress={confirmar} />
       )}
     </ScrollView>
   );

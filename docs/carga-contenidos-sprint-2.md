@@ -4,19 +4,19 @@
 
 El usuario confirmó en Swagger la creación de la Unidad 2 (`120001`) y verificó sus cuatro lecciones mediante `GET /contenidos/ingles`.
 
-| Orden | Lección de Unidad 2 | ID de lección |
-|---|---|---|
-| 1 | Present Continuous | 150001 |
-| 2 | Future with Going To | 150002 |
-| 3 | Future with Will | 150003 |
-| 4 | Comparative and Superlative Adjectives | 150004 |
+| Orden | Lección de Unidad 2                    | ID de lección |
+| ----- | -------------------------------------- | ------------- |
+| 1     | Present Continuous                     | 150001        |
+| 2     | Future with Going To                   | 150002        |
+| 3     | Future with Will                       | 150003        |
+| 4     | Comparative and Superlative Adjectives | 150004        |
 
-| Lección de Unidad 1 | ID de lección | ID de cuestionario | Estado de las preguntas |
-|---|---|---|---|
-| Present Simple and Habits | 5 | 60001 | Inventario pendiente de verificar. Fuera de la carga automatizada. |
-| Frequency Adverbs | 60001 | 150001 | Órdenes 1–5, IDs 150001–150005. El orden 1 fue confirmado manualmente por el usuario. Los órdenes 2–5 devolvieron HTTP 201. |
-| Past Simple Regular Verbs | 60002 | 150002 | Órdenes 1–5, IDs 150006–150010. Los cinco POST devolvieron HTTP 201. |
-| Irregular Verbs in the Past | 60003 | 150003 | Órdenes 1–5, IDs 150011–150015. Los cinco POST devolvieron HTTP 201. |
+| Lección de Unidad 1         | ID de lección | ID de cuestionario | Estado de las preguntas                                                                                                     |
+| --------------------------- | ------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Present Simple and Habits   | 5             | 60001              | Inventario pendiente de verificar. Fuera de la carga automatizada.                                                          |
+| Frequency Adverbs           | 60001         | 150001             | Órdenes 1–5, IDs 150001–150005. El orden 1 fue confirmado manualmente por el usuario. Los órdenes 2–5 devolvieron HTTP 201. |
+| Past Simple Regular Verbs   | 60002         | 150002             | Órdenes 1–5, IDs 150006–150010. Los cinco POST devolvieron HTTP 201.                                                        |
+| Irregular Verbs in the Past | 60003         | 150003             | Órdenes 1–5, IDs 150011–150015. Los cinco POST devolvieron HTTP 201.                                                        |
 
 Los IDs confirmados están en [identificadores-virtu.json](contenidos-sprint-2/identificadores-virtu.json). Las cuatro plantillas de lección contienen `unidadId: 120001`. Los cuerpos de creación de unidad, lecciones y cuestionarios se conservan como referencia. Los IDs pertenecen a recursos distintos aunque coincidan numéricamente.
 

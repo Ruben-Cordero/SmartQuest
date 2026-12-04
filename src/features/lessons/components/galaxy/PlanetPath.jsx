@@ -30,7 +30,7 @@ function PlanetNode({ planet, point, width, onOpen }) {
   return (
     <>
       <Pressable
-        onPress={() => onOpen(planet.id)}
+        onPress={() => onOpen(planet.id, planet.cuestionarioId)}
         disabled={bloqueado}
         accessibilityRole="button"
         accessibilityLabel={`Planet ${planet.number}: ${planet.title}. ${STATE_TEXT[planet.state]}.`}

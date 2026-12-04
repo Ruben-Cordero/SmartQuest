@@ -2,11 +2,17 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
+import { USE_MOCK } from '../config/apiConfig';
 import { fallBackToSystemFonts } from '../config/theme';
+import { wakeUpServer } from '../shared/services/apiClient';
 import { FONT_SOURCES } from './fonts';
 
 // El splash nativo queda visible hasta que las fuentes estén listas (o fallen).
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Despierta el servidor (puede tardar hasta un minuto) mientras se cargan las fuentes
+// y se muestra la sesión guardada.
+if (!USE_MOCK) wakeUpServer();
 
 export default function App() {
   const [fuentesCargadas, errorFuentes] = useFonts(FONT_SOURCES);
