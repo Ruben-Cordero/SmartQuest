@@ -4,6 +4,7 @@ import { defaultScreenOptions } from '../../../navigation/screenOptions';
 import { QuizResultScreen, QuizScreen } from '../../quiz';
 import GalaxyMapScreen from '../screens/GalaxyMapScreen';
 import LessonDetailScreen from '../screens/LessonDetailScreen';
+import UnitPracticeScreen from '../screens/UnitPracticeScreen';
 import UnitReviewScreen from '../screens/UnitReviewScreen';
 import { ENGLISH_ROUTES } from './routes';
 
@@ -35,6 +36,11 @@ export default function EnglishNavigator() {
         name={ENGLISH_ROUTES.UNIT_REVIEW}
         component={UnitReviewScreen}
         options={{ title: 'Final review' }}
+      />
+      <Stack.Screen
+        name={ENGLISH_ROUTES.UNIT_PRACTICE}
+        component={UnitPracticeScreen}
+        options={{ title: 'Final Review' }}
       />
     </Stack.Navigator>
   );

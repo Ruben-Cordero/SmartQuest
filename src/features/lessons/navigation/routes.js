@@ -9,6 +9,7 @@ export const ENGLISH_ROUTES = {
   QUIZ: 'EnglishQuiz',
   QUIZ_RESULT: 'EnglishQuizResult',
   UNIT_REVIEW: 'EnglishUnitReview',
+  UNIT_PRACTICE: 'EnglishUnitPractice',
 };
 
 // Rutas en las que se oculta la barra de pestañas para usar toda la pantalla.
@@ -16,4 +17,5 @@ export const FULL_SCREEN_ROUTES = [
   ENGLISH_ROUTES.LESSON_DETAIL,
   ENGLISH_ROUTES.QUIZ,
   ENGLISH_ROUTES.QUIZ_RESULT,
+  ENGLISH_ROUTES.UNIT_PRACTICE,
 ];
