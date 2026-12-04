@@ -13,6 +13,17 @@
       }
     },
     {
+      "leccion": "Unidad 1 · Present Simple and Habits",
+      "cuerpo": {
+        "palabra": "Routine",
+        "definicion": "The things you usually do every day, in the same order.",
+        "pronunciacion": "/ruːˈtiːn/",
+        "tiempoVerbal": "Noun",
+        "ejemplo": "My morning routine starts with a shower.",
+        "linkAudio": null
+}
+    },
+    {
       "leccion": "Unidad 1 · Frequency Adverbs",
       "cuerpo": {
         "palabra": "Always",
@@ -59,13 +70,13 @@
     {
       "leccion": "Unidad 1 · Past Simple Regular Verbs",
       "cuerpo": {
-        "palabra": "Watched",
-        "definicion": "Past simple of watch: looked at something for some time.",
-        "pronunciacion": "/wɑːtʃt/",
-        "tiempoVerbal": "Verb (Regular)",
-        "ejemplo": "We watched a movie last night.",
-        "linkAudio": null
-      }
+          "palabra": "Visited",
+          "definicion": "Past simple of visit: went to see a person or a place.",
+          "pronunciacion": "/ˈvɪzɪtɪd/",
+          "tiempoVerbal": "Verb (Regular)",
+          "ejemplo": "Yesterday I visited my grandmother.",
+          "linkAudio": null
+        }
     },
     {
       "leccion": "Unidad 1 · Past Simple Regular Verbs",
@@ -92,22 +103,22 @@
     {
       "leccion": "Unidad 1 · Irregular Verbs in the Past",
       "cuerpo": {
-        "palabra": "Bought",
-        "definicion": "Past simple of buy: got something by paying money for it.",
-        "pronunciacion": "/bɔːt/",
+        "palabra": "Ate",
+        "definicion": "Past simple of eat: put food in your mouth and swallowed it.",
+        "pronunciacion": "/eɪt/",
         "tiempoVerbal": "Verb (Irregular)",
-        "ejemplo": "I bought a new phone last week.",
+        "ejemplo": "She ate an apple after school.",
         "linkAudio": null
       }
     },
     {
       "leccion": "Unidad 1 · Irregular Verbs in the Past",
       "cuerpo": {
-        "palabra": "Thought",
-        "definicion": "Past simple of think: had an idea or an opinion.",
-        "pronunciacion": "/θɔːt/",
+        "palabra": "Saw",
+        "definicion": "Past simple of see: noticed something with your eyes.",
+        "pronunciacion": "/sɔː/",
         "tiempoVerbal": "Verb (Irregular)",
-        "ejemplo": "She thought the test was easy.",
+        "ejemplo": "They saw a movie last night.",
         "linkAudio": null
       }
     },
