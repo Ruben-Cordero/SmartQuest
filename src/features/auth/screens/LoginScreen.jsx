@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -106,7 +107,7 @@ export default function LoginScreen() {
               <View style={styles.passwordRow}>
                 <TextInput
                   ref={passwordRef}
-                  style={[styles.input, styles.passwordInput]}
+                  style={styles.passwordInput}
                   value={password}
                   onChangeText={setPassword}
                   placeholder="Your password"
@@ -128,7 +129,11 @@ export default function LoginScreen() {
                   accessibilityLabel={mostrarPassword ? 'Hide password' : 'Show password'}
                   style={styles.toggle}
                 >
-                  <Text style={styles.toggleText}>{mostrarPassword ? 'Hide' : 'Show'}</Text>
+                  <Ionicons
+                    name={mostrarPassword ? 'eye-off-outline' : 'eye-outline'}
+                    size={typography.title}
+                    color={colors.textMuted}
+                  />
                 </Pressable>
               </View>
 
@@ -219,23 +224,29 @@ const styles = StyleSheet.create({
     color: colors.text,
     backgroundColor: colors.surfaceAlt,
   },
+  // Misma caja que el campo de usuario; el ojo va dentro, a la derecha.
   passwordRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: layout.minTouchSize,
+    borderWidth: layout.borderWidth,
+    borderColor: colors.textMuted,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceAlt,
   },
   passwordInput: {
     flex: 1,
+    alignSelf: 'stretch',
+    paddingHorizontal: spacing.md,
+    fontFamily: fonts.body,
+    fontSize: typography.body,
+    color: colors.text,
   },
   toggle: {
+    width: layout.minTouchSize,
     minHeight: layout.minTouchSize,
+    alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing.sm,
-    marginLeft: spacing.xs,
-  },
-  toggleText: {
-    fontFamily: fonts.heading,
-    fontSize: typography.body,
-    color: colors.primary,
   },
   error: {
     marginTop: spacing.md,
