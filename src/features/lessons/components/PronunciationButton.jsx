@@ -25,6 +25,39 @@ export function detenerPronunciacion() {
   Speech.stop().catch(() => {});
 }
 
+/**
+ * Texto que se le da a la voz. Quita lo que va entre paréntesis ("Went (go)") y
+ * convierte "/", ";" y "," en pausas, para que no lea los símbolos en voz alta
+ * ("Go / Went" suena "Go, Went").
+ */
+export function textoParaVoz(palabra) {
+  return String(palabra ?? '')
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/\s*[/;,]+\s*/g, ', ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s,]+|[\s,]+$/g, '');
+}
+
+// Voz inglesa de mejor calidad del dispositivo. Sin voz explícita, algunos teléfonos
+// usan la voz del idioma del sistema (español) y pronuncian mal las palabras.
+let vozInglesa;
+async function elegirVoz() {
+  if (vozInglesa !== undefined) return vozInglesa;
+  try {
+    const voces = await Speech.getAvailableVoicesAsync();
+    const puntaje = (v) =>
+      (v.language === 'en-US' || v.language === 'en_US' ? 10 : 0) +
+      (v.quality === Speech.VoiceQuality?.Enhanced ? 5 : 0);
+    const inglesas = voces
+      .filter((v) => /^en[-_]/i.test(v.language ?? ''))
+      .sort((a, b) => puntaje(b) - puntaje(a));
+    vozInglesa = inglesas[0]?.identifier ?? null;
+  } catch {
+    vozInglesa = null;
+  }
+  return vozInglesa;
+}
+
 async function reproducir(palabra) {
   const solicitud = ++solicitudActual;
   const vigente = () => solicitud === solicitudActual;
@@ -34,11 +67,13 @@ async function reproducir(palabra) {
 
   try {
     await Speech.stop();
+    const voz = await elegirVoz();
     if (!vigente()) return;
 
-    Speech.speak(palabra, {
+    Speech.speak(textoParaVoz(palabra), {
       language: 'en-US',
-      rate: 0.85,
+      ...(voz ? { voice: voz } : {}),
+      rate: 0.8,
       pitch: 1,
       onStart: () => vigente() && cambiarEstado({ palabra, fase: 'sonando' }),
       onDone: () => vigente() && cambiarEstado(INACTIVO),

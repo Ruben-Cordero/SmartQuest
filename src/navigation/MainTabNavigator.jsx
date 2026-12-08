@@ -26,7 +26,7 @@ function tabIcon(name) {
 }
 
 // Barra inferior de la app autenticada.
-// - Estudiante: Galaxy · Glossary · Profile.
+// - Estudiante: Home · Glossary · Profile.
 // - Docente:    Dashboard · Profile.
 // Un rol no puede llegar a las pestañas del otro: no se registran en su navegador.
 export default function MainTabNavigator() {
@@ -81,11 +81,11 @@ export default function MainTabNavigator() {
             name={MAIN_TABS.LEARN}
             component={EnglishNavigator}
             options={({ route }) => ({
-              title: 'Galaxy',
+              title: 'Home',
               // El stack de Inglés trae sus propias cabeceras.
               headerShown: false,
               tabBarIcon: tabIcon('planet'),
-              tabBarAccessibilityLabel: 'Galaxy: your English planets',
+              tabBarAccessibilityLabel: 'Home: your English planets',
               // En el detalle de lección y en el cuestionario la barra se oculta para
               // usar toda la pantalla.
               tabBarStyle: FULL_SCREEN_ROUTES.includes(getFocusedRouteNameFromRoute(route))
